@@ -6,6 +6,15 @@ import { sanitizeRoomCode } from '../../shared/sanitize';
 const PEER_PREFIX = 'bsp-jw-v1-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+const PEER_ICE_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+  ],
+};
+
 function randomId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -18,6 +27,11 @@ function generateCode(): string {
   return out;
 }
 
+interface GuestChannel {
+  conn: DataConnection;
+  queue: ServerMessage[];
+}
+
 /**
  * 零伺服器 WebRTC P2P 多人引擎（PeerJS），讓 GitHub Pages 靜態網址直接支援 iOS／Android 掃碼同樂。
  * 房主端直接跑 PartyRoomCore 權威邏輯，訪客透過 DataChannel 即時同步。
@@ -27,8 +41,9 @@ export class P2pPartyEngine {
   private role: 'idle' | 'host' | 'guest' = 'idle';
   private myPlayerId = randomId('pl');
   private core: PartyRoomCore | null = null;
-  private guestConns = new Map<string, DataConnection>();
+  private guestChannels = new Map<string, GuestChannel>();
   private hostConn: DataConnection | null = null;
+  private joinTimeoutId: number | null = null;
   private onMessage: (msg: ServerMessage) => void;
   private onStatus: (status: 'disconnected' | 'connecting' | 'connected') => void;
 
@@ -57,7 +72,11 @@ export class P2pPartyEngine {
     if (this.role === 'host' && this.core) {
       this.core.handleAction(this.myPlayerId, msg);
     } else if (this.role === 'guest' && this.hostConn?.open) {
-      this.hostConn.send(msg);
+      try {
+        this.hostConn.send(msg);
+      } catch {
+        // ignore broken channel
+      }
     }
   }
 
@@ -65,19 +84,52 @@ export class P2pPartyEngine {
     this.cleanup();
   }
 
+  private clearJoinTimeout(): void {
+    if (this.joinTimeoutId !== null) {
+      window.clearTimeout(this.joinTimeoutId);
+      this.joinTimeoutId = null;
+    }
+  }
+
+  private sendToGuestChannel(channel: GuestChannel | undefined, msg: ServerMessage): void {
+    if (!channel) return;
+    if (channel.conn.open) {
+      try {
+        channel.conn.send(msg);
+      } catch {
+        // ignore broken channel
+      }
+    } else {
+      channel.queue.push(msg);
+    }
+  }
+
+  private flushGuestQueue(channel: GuestChannel): void {
+    while (channel.queue.length > 0 && channel.conn.open) {
+      const next = channel.queue.shift();
+      if (!next) continue;
+      try {
+        channel.conn.send(next);
+      } catch {
+        break;
+      }
+    }
+  }
+
   private cleanup(): void {
+    this.clearJoinTimeout();
     if (this.core) {
       this.core.dispose();
       this.core = null;
     }
-    for (const conn of this.guestConns.values()) {
+    for (const ch of this.guestChannels.values()) {
       try {
-        conn.close();
+        ch.conn.close();
       } catch {
         // ignore
       }
     }
-    this.guestConns.clear();
+    this.guestChannels.clear();
     if (this.hostConn) {
       try {
         this.hostConn.close();
@@ -126,28 +178,15 @@ export class P2pPartyEngine {
       {
         onBroadcast: (serverMsg) => {
           this.onMessage(serverMsg);
-          for (const conn of this.guestConns.values()) {
-            if (conn.open) {
-              try {
-                conn.send(serverMsg);
-              } catch {
-                // ignore broken channel
-              }
-            }
+          for (const ch of this.guestChannels.values()) {
+            this.sendToGuestChannel(ch, serverMsg);
           }
         },
         onSendTo: (targetId, serverMsg) => {
           if (targetId === this.myPlayerId) {
             this.onMessage(serverMsg);
           } else {
-            const conn = this.guestConns.get(targetId);
-            if (conn?.open) {
-              try {
-                conn.send(serverMsg);
-              } catch {
-                // ignore broken channel
-              }
-            }
+            this.sendToGuestChannel(this.guestChannels.get(targetId), serverMsg);
           }
         },
       },
@@ -162,16 +201,41 @@ export class P2pPartyEngine {
 
     try {
       const PeerCtor = await this.loadPeerCtor();
-      const peer = new PeerCtor(`${PEER_PREFIX}${code}`, { debug: 0 });
+      const peer = new PeerCtor(`${PEER_PREFIX}${code}`, {
+        debug: 0,
+        pingInterval: 5000,
+        config: PEER_ICE_CONFIG,
+      });
       this.peer = peer;
 
       peer.on('open', () => {
         this.onStatus('connected');
       });
 
+      // 手機切背景或網路短暫抖動時自動重新接回信令伺服器，保持房號不失效
+      peer.on('disconnected', () => {
+        if (this.peer === peer && !peer.destroyed) {
+          this.onStatus('connecting');
+          window.setTimeout(() => {
+            if (this.peer === peer && !peer.destroyed && peer.disconnected) {
+              try {
+                peer.reconnect();
+              } catch {
+                this.onStatus('disconnected');
+              }
+            }
+          }, 1200);
+        }
+      });
+
       peer.on('connection', (conn) => {
         const guestId = randomId('pl');
+        const channel: GuestChannel = { conn, queue: [] };
         let joined = false;
+
+        conn.on('open', () => {
+          this.flushGuestQueue(channel);
+        });
 
         conn.on('data', (raw) => {
           if (!raw || typeof raw !== 'object' || !this.core) return;
@@ -185,13 +249,14 @@ export class P2pPartyEngine {
                 clientMsg.player && typeof clientMsg.player === 'object'
                   ? clientMsg.player
                   : ({} as Record<string, unknown>);
-              this.guestConns.set(guestId, conn);
+              this.guestChannels.set(guestId, channel);
               const result = this.core.addGuest(guestId, gp.name, gp.characterId);
               if (!result.ok) {
-                conn.send({ type: 'error', message: result.message } satisfies ServerMessage);
-                this.guestConns.delete(guestId);
+                this.sendToGuestChannel(channel, { type: 'error', message: result.message });
+                this.guestChannels.delete(guestId);
               } else {
                 joined = true;
+                this.flushGuestQueue(channel);
               }
             } else if (joined) {
               this.core.handleAction(guestId, clientMsg);
@@ -202,7 +267,7 @@ export class P2pPartyEngine {
         });
 
         conn.on('close', () => {
-          this.guestConns.delete(guestId);
+          this.guestChannels.delete(guestId);
           if (joined) {
             this.core?.removePlayer(guestId);
           }
@@ -232,25 +297,32 @@ export class P2pPartyEngine {
 
     try {
       const PeerCtor = await this.loadPeerCtor();
-      const peer = new PeerCtor(randomId('bspg'), { debug: 0 });
+      const peer = new PeerCtor(randomId('bspg'), {
+        debug: 0,
+        pingInterval: 5000,
+        config: PEER_ICE_CONFIG,
+      });
       this.peer = peer;
 
-      const timeout = window.setTimeout(() => {
+      this.joinTimeoutId = window.setTimeout(() => {
         if (!this.hostConn?.open) {
           this.onMessage({
             type: 'error',
-            message: `無法連上房間 ${code}，請確認房主頁面仍保持開啟且代碼正確！`,
+            message: `無法連上房間 ${code}，請確認房主頁面顯示「線上房間已就緒」且代碼正確！`,
           });
           this.cleanup();
         }
-      }, 9500);
+      }, 14000);
 
       peer.on('open', () => {
-        const conn = peer.connect(`${PEER_PREFIX}${code}`, { reliable: true });
+        const conn = peer.connect(`${PEER_PREFIX}${code}`, {
+          reliable: true,
+          serialization: 'json',
+        });
         this.hostConn = conn;
 
         conn.on('open', () => {
-          window.clearTimeout(timeout);
+          this.clearJoinTimeout();
           this.onStatus('connected');
           conn.send({ ...msg, code });
         });
@@ -261,27 +333,29 @@ export class P2pPartyEngine {
         });
 
         conn.on('close', () => {
+          this.clearJoinTimeout();
           this.onMessage({ type: 'error', message: '與房主的連線已中斷。' });
           this.cleanup();
         });
 
         conn.on('error', () => {
-          window.clearTimeout(timeout);
+          this.clearJoinTimeout();
           this.onMessage({ type: 'error', message: `連線房間 ${code} 失敗，請再試一次！` });
           this.cleanup();
         });
       });
 
       peer.on('error', () => {
-        window.clearTimeout(timeout);
+        this.clearJoinTimeout();
         this.onMessage({
           type: 'error',
-          message: `找不到房間 ${code}，請確認網路與代碼是否正確。`,
+          message: `找不到房間 ${code}，請確認房主已開房且網路暢通。`,
         });
         this.cleanup();
       });
     } catch {
-      this.onMessage({ type: 'error', message: '無法啟動 P2P 跨平台連線模組。' });
+      this.clearJoinTimeout();
+      this.onMessage({ type: 'error', message: '無法啟動跨平台多人連線模組。' });
       this.cleanup();
     }
   }

@@ -19,12 +19,14 @@ import {
 } from '../../shared/protocol';
 import { CHARACTERS_BY_ID } from '../data/characters';
 import { MINI_GAME_REGISTRY } from '../minigames/registry';
+import type { ConnectionStatus } from '../network/multiplayerClient';
 import { partyAudio } from '../utils/audio';
 import { CharacterAvatar } from './CharacterAvatar';
 
 interface LobbyRoomProps {
   room: RoomSnapshot;
   myPlayerId: string;
+  connStatus: ConnectionStatus;
   onConfigureRoom: (cfg: {
     mode?: PartyMode;
     selectedGameId?: MiniGameId;
@@ -40,6 +42,7 @@ interface LobbyRoomProps {
 export const LobbyRoom: React.FC<LobbyRoomProps> = ({
   room,
   myPlayerId,
+  connStatus,
   onConfigureRoom,
   onFillBots,
   onRemoveBots,
@@ -61,9 +64,8 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
     async function generateJoinQr() {
       let host = window.location.host;
       const proto = window.location.protocol;
-      const basePath = window.location.pathname.endsWith('/')
-        ? window.location.pathname
-        : `${window.location.pathname}/`;
+      const cleanedPath = window.location.pathname.replace(/\/index\.html$/i, '');
+      const basePath = cleanedPath.endsWith('/') ? cleanedPath : `${cleanedPath}/`;
 
       if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
         try {
@@ -125,7 +127,13 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
       <section className="party-card room-code-card">
         <div className="room-code-head">
           <div>
-            <span className="room-code-label">iOS 與 Android 掃碼免安裝即玩</span>
+            <span className="room-code-label">
+              {connStatus === 'connected'
+                ? '🟢 線上房間已就緒・iOS 與 Android 掃碼免安裝即玩'
+                : connStatus === 'connecting'
+                  ? '🟡 正在建立跨平台連線（約 1～2 秒）…'
+                  : '🔴 尚未連上多人信令（可先補 AI 單機遊玩，或檢查網路）'}
+            </span>
             <div className="room-code-value">{room.code}</div>
           </div>
           <div className="room-code-btns">

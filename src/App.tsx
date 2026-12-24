@@ -507,6 +507,7 @@ export function App() {
         <LobbyRoom
           room={room}
           myPlayerId={myPlayerId}
+          connStatus={connStatus}
           onConfigureRoom={(cfg) => clientRef.current?.send({ type: 'configure_room', ...cfg })}
           onFillBots={() => clientRef.current?.send({ type: 'fill_bots', targetCount: 4 })}
           onRemoveBots={() => clientRef.current?.send({ type: 'remove_bots' })}

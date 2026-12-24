@@ -41,7 +41,7 @@ flowchart TD
   Registry --> G3["3. 剝洋蔥人物賽道競速"]
   Registry --> G4["4. 精讀本 66 卷急流分類"]
   Registry --> G5["5. 聖經時光排排站"]
-  Registry --> GFuture["未來擴充插槽 (合作建方舟 / 比手畫腳 / 經文拼圖...)"]
+  Registry --> GFuture["未來擴充插槽 (同心建方舟 / 聖經地圖指指看 / 經文拼圖...)"]
 
   G1 & G2 & G3 & G4 & G5 --> SkillEngine["共用非暴力技能引擎 (護盾 / 提示 / 加倍 / 趣味干擾)"]
   SkillEngine --> Result["結算頒獎 + 解鎖精讀本人物小卡 (外連 JW.ORG)"]

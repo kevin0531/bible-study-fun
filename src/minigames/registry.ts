@@ -84,6 +84,5 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
 
 export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
   { id: 'coop-ark', title: '同心建方舟', icon: '⛵', tagline: '全員合力答題收集木材與動物徽章' },
-  { id: 'forehead-party', title: '頭頂比手畫腳', icon: '🎭', tagline: '舉起手機面對親友，輪流描述聖經詞卡' },
   { id: 'bible-map-pin', title: '聖經地圖指指看', icon: '🗺️', tagline: '在地中海插畫地圖點出紅海、伯利恆與加利利湖' },
 ];

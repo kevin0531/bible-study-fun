@@ -168,4 +168,29 @@ describe('boardEngine', () => {
 
     core.dispose();
   });
+
+  it('broadcasts sanitized room chat messages and enforces anti-spam cooldown', () => {
+    const core = new PartyRoomCore(
+      'CHAT',
+      { id: 'host', name: '小凱', characterId: 'moses' },
+      { mode: 'board', maxRounds: 3 },
+      { onBroadcast: () => {}, onSendTo: () => {} },
+    );
+    expect(core.addGuest('g1', '美玲', 'esther')).toEqual({ ok: true });
+
+    core.handleAction('host', { type: 'send_chat', text: '  大家好！準備開始囉  ' });
+    // 連續 0ms 內洗頻應被冷卻攔截
+    core.handleAction('host', { type: 'send_chat', text: '洗頻測試' });
+    // 另一位玩家發訊可正常通過
+    core.handleAction('g1', { type: 'send_chat', text: '我準備好了！' });
+
+    const chat = core.getSnapshot().chat;
+    expect(chat).toHaveLength(2);
+    expect(chat[0].playerName).toBe('小凱');
+    expect(chat[0].text).toBe('大家好！準備開始囉');
+    expect(chat[1].playerName).toBe('美玲');
+    expect(chat[1].text).toBe('我準備好了！');
+
+    core.dispose();
+  });
 });

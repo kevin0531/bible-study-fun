@@ -15,6 +15,7 @@ import {
   BoardRoundCount,
   BoardState,
   BonusAward,
+  ChatMessage,
   ClientMessage,
   DisruptionKind,
   FeedEvent,
@@ -32,6 +33,7 @@ import {
   clampScore,
   sanitizeBoardRounds,
   sanitizeCharacterId,
+  sanitizeChatText,
   sanitizeMiniGameId,
   sanitizeName,
   sanitizePartyMode,
@@ -40,6 +42,8 @@ import {
 export const MAX_PLAYERS_PER_ROOM = 8;
 
 const SKILL_COOLDOWN_MS = 5500;
+const CHAT_COOLDOWN_MS = 600;
+const MAX_CHAT_HISTORY = 60;
 const MAX_SKILLS_PER_ROUND = 6;
 const MAX_SCORE_JUMP_PER_UPDATE = 900;
 const MAX_SCORE_PER_MINIGAME = 6000;
@@ -96,9 +100,11 @@ export class PartyRoomCore {
   private activeMiniGame: ActiveMiniGameState | null = null;
   private bonusAwards: BonusAward[] = [];
   private feed: FeedEvent[] = [];
+  private chat: ChatMessage[] = [];
   private callbacks: PartyRoomCallbacks;
 
   private lastSkillCastAt = new Map<string, number>();
+  private lastChatAt = new Map<string, number>();
   private roundSkillCasts = new Map<string, number>();
   private roundBooksCount = new Map<string, number>();
 
@@ -206,6 +212,7 @@ export class PartyRoomCore {
         : null,
       bonusAwards: this.bonusAwards.map((a) => ({ ...a })),
       feed: this.feed.map((f) => ({ ...f })),
+      chat: this.chat.map((c) => ({ ...c })),
     };
   }
 
@@ -256,6 +263,7 @@ export class PartyRoomCore {
     const leaving = this.players[idx];
     this.players.splice(idx, 1);
     this.lastSkillCastAt.delete(playerId);
+    this.lastChatAt.delete(playerId);
     this.roundSkillCasts.delete(playerId);
     this.roundBooksCount.delete(playerId);
     this.pushFeed(`🚪 ${leaving.name} 離開了房間。`, 'system');
@@ -482,6 +490,27 @@ export class PartyRoomCore {
           this.selectedGameId = nextId;
           this.startMiniGame(nextId);
         }
+        break;
+      }
+
+      case 'send_chat': {
+        const text = sanitizeChatText(msg.text);
+        if (!text) return;
+        const now = Date.now();
+        const prev = this.lastChatAt.get(playerId) ?? 0;
+        if (now - prev < CHAT_COOLDOWN_MS) return;
+        this.lastChatAt.set(playerId, now);
+
+        const entry: ChatMessage = {
+          id: uid('chat'),
+          ts: now,
+          playerId: player.id,
+          playerName: player.name,
+          characterId: player.characterId,
+          text,
+        };
+        this.chat = [...this.chat, entry].slice(-MAX_CHAT_HISTORY);
+        this.broadcastState();
         break;
       }
 

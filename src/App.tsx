@@ -8,6 +8,7 @@ import {
   Dices,
   ExternalLink,
   Home,
+  MessageCircle,
   QrCode,
   Sparkles,
   Users,
@@ -29,6 +30,7 @@ import { CharacterAvatar } from './components/CharacterAvatar';
 import { CharacterRosterModal } from './components/CharacterRosterModal';
 import { LobbyRoom } from './components/LobbyRoom';
 import { MatchSummaryModal } from './components/MatchSummaryModal';
+import { RoomChatPanel } from './components/RoomChatPanel';
 import {
   MultiplayerSetupIntent,
   MultiplayerSetupModal,
@@ -66,6 +68,8 @@ export function App() {
   const [showRoster, setShowRoster] = useState(false);
   const [showCodex, setShowCodex] = useState(false);
   const [showBugReport, setShowBugReport] = useState(false);
+  const [showRoomChat, setShowRoomChat] = useState(false);
+  const [readChatCount, setReadChatCount] = useState(0);
   const [showcaseIdx, setShowcaseIdx] = useState(0);
 
   // 多人開房／掃碼進房兩步驟精靈（先選聖經人物 → 再自行輸入暱稱）
@@ -123,6 +127,26 @@ export function App() {
     }
     return clientRef.current;
   }, [handleServerMessage]);
+
+  useEffect(() => {
+    if (!room) {
+      setShowRoomChat(false);
+      setReadChatCount(0);
+      return;
+    }
+    if (room.phase === 'lobby' || showRoomChat) {
+      setReadChatCount(room.chat.length);
+    }
+  }, [room, showRoomChat]);
+
+  const unreadChatCount =
+    room && room.phase !== 'lobby' && !showRoomChat
+      ? Math.max(0, room.chat.length - readChatCount)
+      : 0;
+
+  const handleSendChat = useCallback((text: string) => {
+    clientRef.current?.send({ type: 'send_chat', text });
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -569,6 +593,7 @@ export function App() {
           onFillBots={() => clientRef.current?.send({ type: 'fill_bots', targetCount: 4 })}
           onRemoveBots={() => clientRef.current?.send({ type: 'remove_bots' })}
           onStartParty={() => clientRef.current?.send({ type: 'start_party' })}
+          onSendChat={handleSendChat}
           onOpenRoster={() => setShowRoster(true)}
           onLeave={handleLeaveToHome}
         />
@@ -676,6 +701,18 @@ export function App() {
         </div>
 
         <div className="topbar-actions">
+          {room && room.phase !== 'lobby' && (
+            <button
+              type="button"
+              className="party-btn btn-amber btn-sm topbar-chat-btn"
+              onClick={() => setShowRoomChat(true)}
+            >
+              <MessageCircle size={16} /> 聊天
+              {unreadChatCount > 0 && (
+                <span className="chat-unread-badge">{unreadChatCount}</span>
+              )}
+            </button>
+          )}
           <button
             type="button"
             className="party-btn btn-cream btn-sm"
@@ -728,6 +765,17 @@ export function App() {
         <BibleCodexModal
           exploredBookIds={profile.exploredBookIds}
           onClose={() => setShowCodex(false)}
+        />
+      )}
+
+      {showRoomChat && room && (
+        <RoomChatPanel
+          messages={room.chat}
+          myPlayerId={myPlayerId}
+          roomCode={room.code}
+          variant="modal"
+          onSend={handleSendChat}
+          onClose={() => setShowRoomChat(false)}
         />
       )}
 

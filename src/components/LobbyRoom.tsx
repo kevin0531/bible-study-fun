@@ -22,6 +22,7 @@ import { MINI_GAME_REGISTRY } from '../minigames/registry';
 import type { ConnectionStatus } from '../network/multiplayerClient';
 import { partyAudio } from '../utils/audio';
 import { CharacterAvatar } from './CharacterAvatar';
+import { RoomChatPanel } from './RoomChatPanel';
 
 interface LobbyRoomProps {
   room: RoomSnapshot;
@@ -35,6 +36,7 @@ interface LobbyRoomProps {
   onFillBots: () => void;
   onRemoveBots: () => void;
   onStartParty: () => void;
+  onSendChat: (text: string) => void;
   onOpenRoster: () => void;
   onLeave: () => void;
 }
@@ -47,6 +49,7 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
   onFillBots,
   onRemoveBots,
   onStartParty,
+  onSendChat,
   onOpenRoster,
   onLeave,
 }) => {
@@ -251,6 +254,15 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
           })}
         </div>
       </section>
+
+      {/* 房間即時聊天室（開房等待時大家就能先打招呼聊天） */}
+      <RoomChatPanel
+        messages={room.chat}
+        myPlayerId={myPlayerId}
+        roomCode={room.code}
+        variant="inline"
+        onSend={onSendChat}
+      />
 
       {/* 房主啟動列 */}
       <div className="lobby-footer-bar">

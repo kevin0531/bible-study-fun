@@ -4,6 +4,7 @@ import {
   clampScore,
   sanitizeBoardRounds,
   sanitizeCharacterId,
+  sanitizeChatText,
   sanitizeMiniGameId,
   sanitizeName,
   sanitizePartyMode,
@@ -34,5 +35,8 @@ describe('sanitize helpers', () => {
     expect(clampScore(-20)).toBe(0);
     expect(clampScore(999999)).toBe(50000);
     expect(clampProgress(120)).toBe(100);
+    expect(sanitizeChatText('  <script>平安！  ')).toBe('script平安！');
+    expect(sanitizeChatText('   ')).toBeNull();
+    expect(sanitizeChatText('哈'.repeat(200))?.length).toBe(120);
   });
 });

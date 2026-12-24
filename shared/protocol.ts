@@ -111,6 +111,15 @@ export interface FeedEvent {
   tone: 'system' | 'star' | 'skill' | 'blessing';
 }
 
+export interface ChatMessage {
+  id: string;
+  ts: number;
+  playerId: string;
+  playerName: string;
+  characterId: CharacterId;
+  text: string;
+}
+
 export interface RoomSnapshot {
   code: string;
   mode: PartyMode;
@@ -122,6 +131,7 @@ export interface RoomSnapshot {
   activeMiniGame: ActiveMiniGameState | null;
   bonusAwards: BonusAward[];
   feed: FeedEvent[];
+  chat: ChatMessage[];
 }
 
 export type ClientMessage =
@@ -191,6 +201,10 @@ export type ClientMessage =
   | {
       type: 'continue_after_minigame';
       nextGameId?: MiniGameId;
+    }
+  | {
+      type: 'send_chat';
+      text: string;
     }
   | {
       type: 'return_to_lobby';

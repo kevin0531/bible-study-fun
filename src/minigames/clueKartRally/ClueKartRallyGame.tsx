@@ -207,7 +207,7 @@ export const ClueKartRallyGame: React.FC<MiniGameComponentProps> = ({
     <div className="minigame-stage">
       <DisruptionOverlay disruption={incomingDisruption} onDismiss={onDismissDisruption} />
 
-      {/* 瑪利歐賽車風即時衝刺賽道 */}
+      {/* 即時衝刺賽道 */}
       <div className="kart-track-card" aria-label="聖經角色即時競速賽道">
         <div className="kart-track-header">
           <span>🏁 第 {qIdx + 1}/{TOTAL_RACE_QUESTIONS} 題競速</span>

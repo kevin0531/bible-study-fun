@@ -2372,3 +2372,117 @@
     font-size: 0.78rem;
   }
 }
+
+/* Home Character Showcase Carousel & Enhanced Board Token Readability */
+.showcase-nav-avatar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.showcase-arrow-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-primary);
+  background: var(--surface-card);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.showcase-arrow-btn:active {
+  transform: scale(0.94);
+}
+
+.showcase-note {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.showcase-thumb-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.showcase-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 2px solid rgba(22, 50, 79, 0.25);
+  background: rgba(255, 253, 247, 0.85);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.showcase-mini-pill.is-active {
+  border-color: var(--ink-primary);
+  background: var(--ink-primary);
+  color: #fffdf7;
+}
+
+.bp-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bp-me-badge {
+  background: var(--olive-green);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.bp-turn-badge {
+  background: var(--coral-accent);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.bp-role-line {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin: 1px 0 2px;
+}
+
+.board-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.dice-head-with-avatar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dice-role-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

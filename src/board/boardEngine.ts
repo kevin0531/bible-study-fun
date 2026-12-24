@@ -112,7 +112,7 @@ export interface ComputedBonusAward {
 }
 
 /**
- * 終局加碼大獎（Mario Party Bonus Stars）：讓所有人到最後一刻都充滿期待！
+ * 終局加碼大獎（加碼星光獎）：讓所有人到最後一刻都充滿期待！
  */
 export function computeBonusAwards(players: BonusAwardCandidate[]): ComputedBonusAward[] {
   if (players.length === 0) return [];

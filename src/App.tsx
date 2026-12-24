@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Dices,
   ExternalLink,
@@ -30,7 +32,7 @@ import {
   MultiplayerSetupModal,
 } from './components/MultiplayerSetupModal';
 import { STUDY_BIBLE_INDEX_URL } from './data/bibleBooks';
-import { CHARACTERS_BY_ID, CharacterId, SkillEffectType } from './data/characters';
+import { CHARACTERS, CharacterId, SkillEffectType } from './data/characters';
 import {
   MINI_GAME_REGISTRY,
   MINI_GAMES_BY_ID,
@@ -61,6 +63,7 @@ export function App() {
 
   const [showRoster, setShowRoster] = useState(false);
   const [showCodex, setShowCodex] = useState(false);
+  const [showcaseIdx, setShowcaseIdx] = useState(0);
 
   // 多人開房／掃碼進房兩步驟精靈（先選聖經人物 → 再自行輸入暱稱）
   const [setupIntent, setSetupIntent] = useState<MultiplayerSetupIntent | null>(() => {
@@ -124,7 +127,7 @@ export function App() {
     };
   }, []);
 
-  const myChar = CHARACTERS_BY_ID[profile.characterId];
+  const showcaseChar = CHARACTERS[showcaseIdx] ?? CHARACTERS[0];
 
   const handleSelectCharacter = (characterId: CharacterId) => {
     setProfile((prev) => ({
@@ -139,24 +142,20 @@ export function App() {
     }
   };
 
-  const handleStartSolo = (mode: PartyMode, gameId: MiniGameId = 'trait-link-match') => {
+  /** 單人開桌／練習同樣先進入「選聖經人物 → 輸入名字」兩步驟報到 */
+  const openSoloWizard = (mode: PartyMode, gameId: MiniGameId = 'trait-link-match') => {
     partyAudio.unlock();
-    partyAudio.playStarFanfare();
-    const client = ensureClient();
-    client.startLocalSolo(
-      {
-        type: 'create_room',
-        mode,
-        selectedGameId: gameId,
-        maxRounds: boardRounds,
-        player: {
-          name: profile.name,
-          characterId: profile.characterId,
-        },
-      },
-      true,
-    );
-    setProfile((p) => ({ ...p, gamesPlayed: p.gamesPlayed + 1 }));
+    partyAudio.playTap();
+    const gameName = MINI_GAMES_BY_ID[gameId]?.shortTitle ?? '聖經小遊戲';
+    setSetupIntent({
+      action: 'solo',
+      mode,
+      gameId,
+      headingLabel:
+        mode === 'board'
+          ? `單人開桌・聖光旅途大富翁（${boardRounds} 回合）`
+          : `單人練習・${gameName}`,
+    });
   };
 
   /** 進入多人開房前，一律先請玩家「挑選聖經人物 → 自行輸入暱稱」 */
@@ -207,12 +206,31 @@ export function App() {
       ...prev,
       name: nickname,
       characterId,
+      gamesPlayed: currentIntent.action === 'solo' ? prev.gamesPlayed + 1 : prev.gamesPlayed,
       unlockedCharacterIds: prev.unlockedCharacterIds.includes(characterId)
         ? prev.unlockedCharacterIds
         : [...prev.unlockedCharacterIds, characterId],
     }));
 
     const client = ensureClient();
+
+    if (currentIntent.action === 'solo') {
+      client.startLocalSolo(
+        {
+          type: 'create_room',
+          mode: currentIntent.mode ?? 'board',
+          selectedGameId: (currentIntent.gameId as MiniGameId) ?? 'trait-link-match',
+          maxRounds: boardRounds,
+          player: {
+            name: nickname,
+            characterId,
+          },
+        },
+        true,
+      );
+      return;
+    }
+
     client.useMultiplayerTransport();
     client.connect();
 
@@ -293,40 +311,66 @@ export function App() {
             </section>
           )}
 
-          {/* 主角角色立牌區 */}
-          <section className="party-card hero-roster-stage" style={{ backgroundColor: myChar.bgColor }}>
+          {/* 聖經人物介紹櫥窗（純介紹瀏覽；實際選角與填名字於開桌時進行） */}
+          <section
+            className="party-card hero-roster-stage"
+            style={{ backgroundColor: showcaseChar.bgColor }}
+          >
             <div className="hero-stage-top">
               <div className="hero-tags">
                 <span className="mini-chip chip-green">老少咸宜</span>
                 <span className="mini-chip chip-teal">手機掃碼免安裝</span>
                 <span className="mini-chip chip-gold">精讀本 66 卷</span>
               </div>
-              <h2>選一位聖經人物，邊玩邊認識聖經！</h2>
+              <h2>認識 10 位聖經人物，邊玩邊認識聖經！</h2>
             </div>
 
             <div className="hero-character-strip">
-              <button
-                type="button"
-                className="hero-avatar-btn"
-                onClick={() => setShowRoster(true)}
-                aria-label="開啟 10 位聖經人物選角面板"
-              >
-                <CharacterAvatar characterId={myChar.id} size={82} />
-                <span className="swap-pill">換角</span>
-              </button>
+              <div className="showcase-nav-avatar">
+                <button
+                  type="button"
+                  className="showcase-arrow-btn"
+                  aria-label="上一位聖經人物"
+                  onClick={() => {
+                    partyAudio.playTap();
+                    setShowcaseIdx((i) => (i - 1 + CHARACTERS.length) % CHARACTERS.length);
+                  }}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <CharacterAvatar characterId={showcaseChar.id} size={82} />
+                <button
+                  type="button"
+                  className="showcase-arrow-btn"
+                  aria-label="下一位聖經人物"
+                  onClick={() => {
+                    partyAudio.playTap();
+                    setShowcaseIdx((i) => (i + 1) % CHARACTERS.length);
+                  }}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
 
               <div className="hero-player-fields">
                 <div className="hero-char-headline">
+                  <span className="mini-chip chip-cream">人物介紹 {showcaseIdx + 1}/10</span>
                   <strong>
-                    {myChar.name}・{myChar.title}
+                    {showcaseChar.name}・{showcaseChar.title}
                   </strong>
-                  <span className="mini-chip" style={{ backgroundColor: myChar.color, color: '#FFF' }}>
-                    {myChar.skill.name}
+                  <span
+                    className="mini-chip"
+                    style={{ backgroundColor: showcaseChar.color, color: '#FFF' }}
+                  >
+                    {showcaseChar.skill.name}
                   </span>
                 </div>
                 <p className="hero-skill-line">
-                  ⚡ {myChar.skill.shortDesc} ｜ 🎲 {myChar.customDiceName}
+                  ⚡ {showcaseChar.skill.shortDesc} ｜ 🎲 {showcaseChar.customDiceName}
                 </p>
+                <span className="showcase-note">
+                  📖 {showcaseChar.chapterRef} ・ 點選下方遊戲開桌時，再選擇角色並寫上名字
+                </span>
               </div>
 
               <button
@@ -334,8 +378,28 @@ export function App() {
                 className="party-btn btn-amber hero-roster-cta"
                 onClick={() => setShowRoster(true)}
               >
-                <Sparkles size={16} /> 切換聖經人物
+                <Sparkles size={16} /> 查看全部人物介紹
               </button>
+            </div>
+
+            {/* 10 位人物快速預覽列 */}
+            <div className="showcase-thumb-row" role="tablist" aria-label="預覽 10 位聖經人物">
+              {CHARACTERS.map((c, idx) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === showcaseIdx}
+                  className={`showcase-mini-pill ${idx === showcaseIdx ? 'is-active' : ''}`}
+                  onClick={() => {
+                    partyAudio.playTap();
+                    setShowcaseIdx(idx);
+                  }}
+                >
+                  <CharacterAvatar characterId={c.id} size={26} />
+                  <span>{c.name}</span>
+                </button>
+              ))}
             </div>
           </section>
 
@@ -366,7 +430,7 @@ export function App() {
               <button
                 type="button"
                 className="party-btn btn-green btn-lg"
-                onClick={() => handleStartSolo('board')}
+                onClick={() => openSoloWizard('board')}
               >
                 <Dices size={20} /> 單人配電腦開玩
               </button>
@@ -410,7 +474,7 @@ export function App() {
                     <button
                       type="button"
                       className="party-btn btn-green btn-sm"
-                      onClick={() => handleStartSolo('freeplay', g.id)}
+                      onClick={() => openSoloWizard('freeplay', g.id)}
                     >
                       單人練習
                     </button>
@@ -632,7 +696,8 @@ export function App() {
 
       {showRoster && (
         <CharacterRosterModal
-          currentId={profile.characterId}
+          currentId={room ? profile.characterId : showcaseChar.id}
+          browseOnly={!room}
           onSelect={handleSelectCharacter}
           onClose={() => setShowRoster(false)}
         />

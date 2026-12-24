@@ -60,23 +60,33 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
 
   return (
     <div className="board-screen">
-      {/* 玩家記分列 */}
-      <div className="board-players-strip" aria-label="本局玩家星數與星塵排行">
+      {/* 玩家記分列：清楚標示「你」、所扮演聖經人物、當前位置與誰正在擲骰 */}
+      <div className="board-players-strip" aria-label="本局玩家與角色排行">
         {players.map((p, idx) => {
           const active = room.phase === 'board_turn' && idx === board.activeTurnIndex;
+          const isMe = p.id === myPlayerId;
+          const char = CHARACTERS_BY_ID[p.characterId];
+          const currentTileName = BOARD_TILES[p.boardTile]?.name ?? '伊甸起點';
           return (
             <div
               key={p.id}
               className={`board-player-pill ${active ? 'is-active-turn' : ''} ${
-                p.id === myPlayerId ? 'is-me' : ''
+                isMe ? 'is-me' : ''
               }`}
             >
-              <CharacterAvatar characterId={p.characterId} size={36} />
+              <CharacterAvatar characterId={p.characterId} size={42} />
               <div className="bp-info">
-                <strong>
-                  {p.name}
-                  {p.isBot ? ' 🤖' : ''}
-                </strong>
+                <div className="bp-name-row">
+                  <strong>
+                    {p.name}
+                    {p.isBot ? ' 🤖' : ''}
+                  </strong>
+                  {isMe && <span className="bp-me-badge">你</span>}
+                  {active && <span className="bp-turn-badge">🎲 擲骰中</span>}
+                </div>
+                <span className="bp-role-line" style={{ color: char.accentColor }}>
+                  扮演：{char.name} ・ 📍 {currentTileName}
+                </span>
                 <div className="bp-metrics">
                   <span>⭐ {p.stars}</span>
                   <span>✨ {p.dust}</span>
@@ -178,29 +188,72 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
                   {tile.name}
                 </text>
 
-                {/* 站在這格的玩家棋子（最多 8 人自動分排避免溢出） */}
+                {/* 站在這格的玩家棋子（自己的棋子特別加上金色外框與「▼ 你」旗標，一眼辨識！） */}
                 {occupants.map((occ, idx) => {
                   const char = CHARACTERS_BY_ID[occ.characterId];
+                  const isMe = occ.id === myPlayerId;
+                  const isActiveTurn =
+                    room.phase === 'board_turn' && activePlayer?.id === occ.id;
                   const cols = Math.min(4, occupants.length);
                   const row = Math.floor(idx / 4);
                   const col = idx % 4;
                   const rowCount = row === 0 ? cols : occupants.length - 4;
-                  const offsetX = (col - (rowCount - 1) / 2) * 24;
-                  const baseOffsetY = tile.y < 320 ? 22 : -22;
-                  const offsetY = baseOffsetY + (tile.y < 320 ? row * 22 : -row * 22);
+                  const offsetX = (col - (rowCount - 1) / 2) * 26;
+                  const baseOffsetY = tile.y < 320 ? 24 : -24;
+                  const offsetY = baseOffsetY + (tile.y < 320 ? row * 24 : -row * 24);
                   return (
                     <g key={occ.id} transform={`translate(${offsetX}, ${offsetY})`}>
-                      <circle r="14" fill={char.color} stroke="#16324F" strokeWidth="3" />
+                      {isActiveTurn && (
+                        <circle
+                          r="23"
+                          fill="#F5A623"
+                          opacity="0.4"
+                          className="star-beacon-ring"
+                        />
+                      )}
+                      {isMe && (
+                        <circle r="19" fill="none" stroke="#F5A623" strokeWidth="4" />
+                      )}
+                      <circle
+                        r={isMe ? 15.5 : 13.5}
+                        fill={char.color}
+                        stroke="#16324F"
+                        strokeWidth="3"
+                      />
                       <text
                         x="0"
                         y="4.5"
                         textAnchor="middle"
                         fill="#FFFFFF"
-                        fontSize="12.5"
+                        fontSize={isMe ? '13.5' : '12'}
                         fontWeight="900"
                       >
                         {char.name.slice(0, 1)}
                       </text>
+                      {isMe && (
+                        <g transform="translate(0, -25)">
+                          <rect
+                            x="-16"
+                            y="-10"
+                            width="32"
+                            height="18"
+                            rx="9"
+                            fill="#16324F"
+                            stroke="#F5A623"
+                            strokeWidth="2"
+                          />
+                          <text
+                            x="0"
+                            y="3"
+                            textAnchor="middle"
+                            fill="#FFE082"
+                            fontSize="11"
+                            fontWeight="900"
+                          >
+                            你
+                          </text>
+                        </g>
+                      )}
                     </g>
                   );
                 })}
@@ -208,6 +261,13 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
             );
           })}
         </svg>
+
+        <div className="board-legend-bar">
+          <span>
+            <strong style={{ color: myChar.accentColor }}>● 你的棋子（{myChar.name}）</strong>：頭頂標示「你」＋金色外框
+          </span>
+          <span>🌟 集滿 {STAR_COST_DUST} ✨ 經過星位即點亮聖光之星</span>
+        </div>
       </div>
 
       {/* 最新擲骰動態快報 */}
@@ -288,11 +348,19 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
         </section>
       ) : isMyTurn ? (
         <section className="party-card dice-controls-card">
-          <div className="dice-controls-head">
-            <strong>
-              <Sparkles size={18} /> 輪到你擲骰了，{myPlayer.name}！
-            </strong>
-            <span>要擲標準 1～6 骰，還是 {myChar.name} 專屬特色骰？</span>
+          <div className="dice-controls-head dice-head-with-avatar">
+            <CharacterAvatar characterId={myPlayer.characterId} size={50} />
+            <div>
+              <div className="dice-role-row">
+                <strong>
+                  <Sparkles size={17} /> 輪到你擲骰了，{myPlayer.name}！
+                </strong>
+                <span className="mini-chip" style={{ backgroundColor: myChar.color, color: '#FFF' }}>
+                  扮演：{myChar.name}
+                </span>
+              </div>
+              <span>要擲標準 1～6 骰，還是 {myChar.name} 專屬「{myChar.customDiceName}」？</span>
+            </div>
           </div>
           <div className="dice-buttons-grid">
             <button

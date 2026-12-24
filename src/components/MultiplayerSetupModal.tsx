@@ -5,7 +5,7 @@ import { partyAudio } from '../utils/audio';
 import { CharacterAvatar } from './CharacterAvatar';
 
 export interface MultiplayerSetupIntent {
-  action: 'create' | 'join';
+  action: 'solo' | 'create' | 'join';
   mode?: 'board' | 'freeplay';
   gameId?: string;
   roomCode?: string;
@@ -100,7 +100,7 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
           </div>
           <div className="wizard-step-line" />
           <div className={`wizard-step-pill ${step === 'nickname' ? 'is-current' : ''}`}>
-            <span>2</span> 輸入暱稱進房
+            <span>2</span> 輸入名字開玩
           </div>
         </div>
 
@@ -274,9 +274,13 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
               </button>
               <button type="submit" className="party-btn btn-green btn-lg">
                 <Check size={20} />{' '}
-                {intent.action === 'create'
-                  ? '建立多人房間！'
-                  : `加入房間 ${intent.roomCode ?? ''}！`}
+                {intent.action === 'solo'
+                  ? intent.mode === 'board'
+                    ? '開始聖光旅途桌遊！'
+                    : '開始單人練習！'
+                  : intent.action === 'create'
+                    ? '建立多人房間！'
+                    : `加入房間 ${intent.roomCode ?? ''}！`}
               </button>
             </div>
           </form>

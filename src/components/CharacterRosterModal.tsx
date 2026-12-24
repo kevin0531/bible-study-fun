@@ -7,6 +7,7 @@ import { CharacterAvatar } from './CharacterAvatar';
 
 interface CharacterRosterModalProps {
   currentId: CharacterId;
+  browseOnly?: boolean;
   onSelect: (id: CharacterId) => void;
   onClose: () => void;
 }
@@ -20,6 +21,7 @@ const STAT_LABELS: Array<{ key: keyof (typeof CHARACTERS)[0]['stats']; label: st
 
 export const CharacterRosterModal: React.FC<CharacterRosterModalProps> = ({
   currentId,
+  browseOnly = false,
   onSelect,
   onClose,
 }) => {
@@ -32,15 +34,19 @@ export const CharacterRosterModal: React.FC<CharacterRosterModalProps> = ({
       <div className="party-card modal-sheet roster-modal">
         <div className="modal-head">
           <div>
-            <h2>選擇你的聖經人物</h2>
-            <p>每位人物都有專屬特色骰子與零暴力趣味技能！</p>
+            <h2>{browseOnly ? '認識 10 位聖經人物' : '選擇你的聖經人物'}</h2>
+            <p>
+              {browseOnly
+                ? '點選下方人物就能查看專屬技能、特色骰子與精讀本出處（開桌時再選擇扮演角色）'
+                : '每位人物都有專屬特色骰子與零暴力趣味技能！'}
+            </p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="關閉選角面板">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="關閉視窗">
             <X size={20} />
           </button>
         </div>
 
-        {/* 上半部：瑪利歐賽車風格角色焦點展示 */}
+        {/* 上半部：聖經人物詳細焦點展示 */}
         <div className="roster-spotlight" style={{ backgroundColor: char.bgColor }}>
           <div className="roster-spot-left">
             <CharacterAvatar characterId={char.id} size={96} />
@@ -136,20 +142,28 @@ export const CharacterRosterModal: React.FC<CharacterRosterModalProps> = ({
         </div>
 
         <div className="modal-footer-actions">
-          <button type="button" className="party-btn btn-cream" onClick={onClose}>
-            取消
-          </button>
-          <button
-            type="button"
-            className="party-btn btn-green"
-            onClick={() => {
-              partyAudio.playMatch(3);
-              onSelect(previewId);
-              onClose();
-            }}
-          >
-            <Check size={18} /> 就決定選「{char.name}」！
-          </button>
+          {browseOnly ? (
+            <button type="button" className="party-btn btn-green" onClick={onClose}>
+              關閉人物介紹
+            </button>
+          ) : (
+            <>
+              <button type="button" className="party-btn btn-cream" onClick={onClose}>
+                取消
+              </button>
+              <button
+                type="button"
+                className="party-btn btn-green"
+                onClick={() => {
+                  partyAudio.playMatch(3);
+                  onSelect(previewId);
+                  onClose();
+                }}
+              >
+                <Check size={18} /> 就決定選「{char.name}」！
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

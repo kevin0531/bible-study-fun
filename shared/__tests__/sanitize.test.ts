@@ -22,7 +22,7 @@ describe('sanitize helpers', () => {
     expect(sanitizeRoomCode('bad!')).toBeNull();
     expect(sanitizeCharacterId('esther')).toBe('esther');
     expect(sanitizeCharacterId('unknown_hero')).toBe('moses');
-    expect(sanitizeMiniGameId('bible-guess-who')).toBe('bible-guess-who');
+    expect(sanitizeMiniGameId('bible-memory-flip')).toBe('bible-memory-flip');
     expect(sanitizeMiniGameId('nonexistent')).toBe('trait-link-match');
   });
 

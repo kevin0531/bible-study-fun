@@ -47,7 +47,7 @@ const MAX_BOOKS_DELTA_PER_ROUND = 25;
 
 const MINI_GAME_DURATION: Record<MiniGameId, number> = {
   'trait-link-match': 45,
-  'bible-guess-who': 60,
+  'bible-memory-flip': 55,
   'clue-kart-rally': 55,
   'scroll-rush-sorter': 35,
   'timeline-express': 45,
@@ -56,7 +56,7 @@ const MINI_GAME_DURATION: Record<MiniGameId, number> = {
 /** 桌遊模式中的回合小遊戲採極速緊湊節奏，讓 3 回合大富翁約 3 分鐘就能熱血完賽！ */
 const BOARD_MINI_GAME_DURATION: Record<MiniGameId, number> = {
   'trait-link-match': 30,
-  'bible-guess-who': 38,
+  'bible-memory-flip': 38,
   'clue-kart-rally': 35,
   'scroll-rush-sorter': 25,
   'timeline-express': 32,

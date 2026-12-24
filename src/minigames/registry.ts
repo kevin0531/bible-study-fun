@@ -1,5 +1,5 @@
 import type { MiniGameId } from '../../shared/protocol';
-import { BibleGuessWhoGame } from './bibleGuessWho/BibleGuessWhoGame';
+import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
 import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
 import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
 import { TimelineExpressGame } from './timelineExpress/TimelineExpressGame';
@@ -25,17 +25,17 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     Component: TraitLinkMatchGame,
   },
   {
-    id: 'bible-guess-who',
-    title: '聖經猜猜我是誰',
-    shortTitle: '猜猜我是誰',
-    subtitle: '發問特徵線索，翻蓋排除卡片，推理找出神秘主角！',
-    icon: '🕵️',
-    badge: '推理翻牌',
-    durationSec: 60,
-    bibleFocus: '12 位聖經人物特徵推理',
+    id: 'bible-memory-flip',
+    title: '聖經記憶翻翻樂',
+    shortTitle: '記憶翻翻樂',
+    subtitle: '先看 1.8 秒記住位置，翻牌配對聖經人物與經典故事！',
+    icon: '🃏',
+    badge: '老少咸宜',
+    durationSec: 55,
+    bibleFocus: '12 張翻牌記憶配對與精讀本小彩蛋',
     accentColor: '#7C4DFF',
-    howToPlay: '點擊下方特徵提問，系統會自動翻蓋不符的人物，直接點頭像就能猜答案！',
-    Component: BibleGuessWhoGame,
+    howToPlay: '開局先亮牌 1.8 秒，蓋牌後翻開兩張卡片，把聖經人物與對應故事配成一對就能得分！',
+    Component: BibleMemoryFlipGame,
   },
   {
     id: 'clue-kart-rally',

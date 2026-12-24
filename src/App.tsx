@@ -152,7 +152,7 @@ export function App() {
     return () => window.clearInterval(hb);
   }, [room, myPlayerId]);
 
-  // 每次小遊戲結算或大富翁終局時，自動將真人玩家成績登錄「每日高分排行榜 Top 10」
+  // 每次小遊戲結算或大富翁終局時，自動將真人玩家成績登錄「每日高分排行榜 TOP 6」
   useEffect(() => {
     if (!room || room.phase === 'lobby') {
       lastSubmittedResultKeyRef.current = '';
@@ -171,11 +171,18 @@ export function App() {
     if (matchKey === lastSubmittedResultKeyRef.current) return;
     lastSubmittedResultKeyRef.current = matchKey;
 
-    const entries = buildLeaderboardEntriesFromRoom(room, getTodayDateKey());
+    const myIpHash = hubRef.current?.getClientIpHash();
+    const playerIpMap = myPlayerId && myIpHash ? { [myPlayerId]: myIpHash } : undefined;
+    const entries = buildLeaderboardEntriesFromRoom(
+      room,
+      getTodayDateKey(),
+      Date.now(),
+      playerIpMap,
+    );
     if (entries.length > 0) {
       hubRef.current?.submitScores(entries);
     }
-  }, [room]);
+  }, [room, myPlayerId]);
 
   useEffect(() => {
     partyAudio.setMuted(profile.soundMuted);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Flame, Trophy } from 'lucide-react';
-import { formatDateKeyLabel, getTopTenLeaderboard } from '../../shared/leaderboard';
+import { formatDateKeyLabel, getTopSixLeaderboard } from '../../shared/leaderboard';
 import type { DailyLeaderboardEntry, LeaderboardCategory } from '../../shared/protocol';
 import { CHARACTERS_BY_ID } from '../data/characters';
 import { partyAudio } from '../utils/audio';
@@ -15,7 +15,7 @@ interface DailyLeaderboardCardProps {
 type LeaderboardFilter = 'all' | LeaderboardCategory;
 
 const FILTER_TABS: { id: LeaderboardFilter; label: string }[] = [
-  { id: 'all', label: '🏆 全部前 10 名' },
+  { id: 'all', label: '🏆 全部 TOP 6' },
   { id: 'board', label: '🎲 大富翁' },
   { id: 'minigame', label: '🎮 小遊戲' },
 ];
@@ -31,12 +31,12 @@ export const DailyLeaderboardCard: React.FC<DailyLeaderboardCardProps> = ({
   myPlayerName,
 }) => {
   const [filter, setFilter] = useState<LeaderboardFilter>('all');
-  const topTen = getTopTenLeaderboard(entries, dateKey, filter);
+  const topSix = getTopSixLeaderboard(entries, dateKey, filter);
   const medals = ['🥇', '🥈', '🥉'];
   const normalizedMe = myPlayerName.trim().toLowerCase();
 
   return (
-    <section className="party-card daily-lb-card" aria-label="每日 Top 10 高分排行榜">
+    <section className="party-card daily-lb-card" aria-label="每日高分排行榜 TOP 6">
       <div className="daily-lb-head">
         <div className="daily-lb-title-wrap">
           <span className="daily-lb-emblem" aria-hidden="true">
@@ -44,13 +44,13 @@ export const DailyLeaderboardCard: React.FC<DailyLeaderboardCardProps> = ({
           </span>
           <div>
             <div className="daily-lb-title-row">
-              <h3>每日高分排行榜 Top 10</h3>
+              <h3>每日高分排行榜 TOP 6</h3>
               <span className="mini-chip chip-gold">
                 <Calendar size={12} /> {formatDateKeyLabel(dateKey)}
               </span>
             </div>
             <p className="daily-lb-sub">
-              單人練習與多人開房完賽自動記分，即時同步今日線上大廳・每日 00:00 自動重置
+              完賽自動記分並同步大廳（同名字或同 IP 僅保留最高分 1 筆）・每日 00:00 自動重置
             </p>
           </div>
         </div>
@@ -74,14 +74,14 @@ export const DailyLeaderboardCard: React.FC<DailyLeaderboardCardProps> = ({
         </div>
       </div>
 
-      {topTen.length === 0 ? (
+      {topSix.length === 0 ? (
         <div className="daily-lb-empty">
           <strong>🌟 今日冠軍寶座虛位以待！</strong>
-          <p>完成任一場大富翁或聖經小遊戲，你的最高分數就會立刻登上今日前 10 名榜單！</p>
+          <p>完成任一場大富翁或聖經小遊戲，你的最高分數就會立刻登上今日 TOP 6 榜單！</p>
         </div>
       ) : (
-        <ol className={`daily-lb-list ${topTen.length <= 3 ? 'is-compact-list' : ''}`}>
-          {topTen.map((item, idx) => {
+        <ol className={`daily-lb-list ${topSix.length <= 3 ? 'is-compact-list' : ''}`}>
+          {topSix.map((item, idx) => {
             const char = CHARACTERS_BY_ID[item.characterId];
             const isMe =
               Boolean(normalizedMe) &&

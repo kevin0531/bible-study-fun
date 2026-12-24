@@ -159,6 +159,8 @@ export interface DailyLeaderboardEntry {
   category: LeaderboardCategory;
   sourceId: string;
   sourceLabel: string;
+  /** 隱私保護用的單向雜湊 IP／裝置識別碼（僅供同 IP 去重，絕不存原始 IP） */
+  ipHash?: string;
   ts: number;
 }
 

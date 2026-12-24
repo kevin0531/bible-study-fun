@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import {
   buildLeaderboardEntriesFromRoom,
   getTodayDateKey,
+  hashClientKey,
   mergeDailyLeaderboard,
 } from '../shared/leaderboard.ts';
 import { PartyRoomCore } from '../shared/partyEngine.ts';
@@ -73,9 +74,21 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
   const hubSubscribers = new Set<WebSocket>();
   const socketRates = new WeakMap<WebSocket, RateBucket>();
   const hubChatLastAt = new WeakMap<WebSocket, number>();
+  const socketIpHash = new WeakMap<WebSocket, string>();
   let hubChat: HubChatMessage[] = [];
   let hubDateKey = getTodayDateKey();
   let hubLeaderboard: DailyLeaderboardEntry[] = [];
+
+  function extractReqIpHash(req: http.IncomingMessage): string {
+    const xff = req.headers['x-forwarded-for'];
+    const rawIp =
+      typeof xff === 'string'
+        ? xff.split(',')[0]?.trim() || ''
+        : Array.isArray(xff)
+          ? xff[0]?.split(',')[0]?.trim() || ''
+          : req.socket.remoteAddress || '';
+    return hashClientKey(rawIp || 'local', 'ip');
+  }
 
   function ensureFreshDate(): string {
     const today = getTodayDateKey();
@@ -162,7 +175,8 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
     broadcastHubState();
   }
 
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws, req) => {
+    socketIpHash.set(ws, extractReqIpHash(req));
     ws.on('message', (raw) => {
       if (!allowSocketMessage(ws)) return;
 
@@ -201,7 +215,12 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
 
         if (msg.type === 'hub_submit_scores') {
           if (Array.isArray(msg.entries) && msg.entries.length > 0) {
-            recordHubScores(msg.entries.slice(0, 12));
+            const clientIp = socketIpHash.get(ws);
+            const stamped = msg.entries.slice(0, 12).map((entry) => ({
+              ...entry,
+              ipHash: entry?.ipHash || clientIp,
+            }));
+            recordHubScores(stamped);
             broadcastHubState();
           }
           return;
@@ -241,7 +260,16 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
                     serverMsg.room.phase === 'party_finished'
                   ) {
                     const today = ensureFreshDate();
-                    const fresh = buildLeaderboardEntriesFromRoom(serverMsg.room, today);
+                    const ipMap: Record<string, string | undefined> = {};
+                    for (const [pid, sock] of sockets.entries()) {
+                      ipMap[pid] = socketIpHash.get(sock);
+                    }
+                    const fresh = buildLeaderboardEntriesFromRoom(
+                      serverMsg.room,
+                      today,
+                      Date.now(),
+                      ipMap,
+                    );
                     if (fresh.length > 0) {
                       recordHubScores(fresh);
                     }

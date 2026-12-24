@@ -1,5 +1,9 @@
 import type { DataConnection, Peer } from 'peerjs';
-import { getTodayDateKey, mergeDailyLeaderboard } from '../../shared/leaderboard';
+import {
+  getTodayDateKey,
+  hashClientKey,
+  mergeDailyLeaderboard,
+} from '../../shared/leaderboard';
 import type {
   DailyLeaderboardEntry,
   HubChatMessage,
@@ -20,6 +24,25 @@ const MAX_HUB_CHAT = 60;
 const HUB_CHAT_COOLDOWN_MS = 600;
 const STALE_ROOM_TTL_MS = 45_000;
 const STORAGE_LB_KEY = 'bible-study-fun-daily-lb-v1';
+const STORAGE_DEVICE_KEY = 'bible-study-fun-device-id-v1';
+const SESSION_IP_HASH_KEY = 'bible-study-fun-ip-hash-v1';
+
+function getOrCreateDeviceIpFallback(): string {
+  try {
+    const cachedIpHash = window.sessionStorage.getItem(SESSION_IP_HASH_KEY);
+    if (cachedIpHash && /^ip_[a-f0-9]{8,24}$/.test(cachedIpHash)) {
+      return cachedIpHash;
+    }
+    let devId = window.localStorage.getItem(STORAGE_DEVICE_KEY);
+    if (!devId) {
+      devId = `d_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+      window.localStorage.setItem(STORAGE_DEVICE_KEY, devId);
+    }
+    return hashClientKey(devId, 'dev');
+  } catch {
+    return hashClientKey(`ephemeral_${Math.random()}`, 'dev');
+  }
+}
 
 const HUB_ICE_CONFIG = {
   iceServers: [
@@ -88,6 +111,7 @@ export class MainHubClient {
   private leaderLeaderboard: DailyLeaderboardEntry[] = [];
   private lastSnapshot: HubSnapshot;
   private myHostedRoom: RoomDirectoryItem | null = null;
+  private clientIpHash: string;
 
   private sweepTimer: number | null = null;
   private reconnectTimer: number | null = null;
@@ -100,6 +124,7 @@ export class MainHubClient {
     this.onSnapshot = onSnapshot;
     this.onStatus = onStatus;
     this.dateKey = getTodayDateKey();
+    this.clientIpHash = getOrCreateDeviceIpFallback();
     this.leaderLeaderboard = loadLocalDailyLeaderboard(this.dateKey);
     this.lastSnapshot = {
       rooms: [],
@@ -112,14 +137,49 @@ export class MainHubClient {
     this.transport = import.meta.env.DEV || Boolean(customWs) ? 'ws' : 'p2p';
   }
 
+  public getClientIpHash(): string {
+    return this.clientIpHash;
+  }
+
   public connect(): void {
     this.destroyed = false;
     this.ensureFreshDate();
     this.onSnapshot(this.lastSnapshot);
+    void this.resolvePublicIpHash();
     if (this.transport === 'ws') {
       this.connectWs();
     } else {
       void this.connectP2pHub();
+    }
+  }
+
+  /**
+   * 靜態模式（GitHub Pages）下，靜默取得公網 IP 並於本機立即單向雜湊（不儲存也不傳輸原始 IP），
+   * 讓同網路／同 IP 的裝置在每日高分榜中能準確只保留最高分 1 筆。
+   */
+  private async resolvePublicIpHash(): Promise<void> {
+    if (this.clientIpHash.startsWith('ip_')) return;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 2800);
+    try {
+      const res = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
+      if (!res.ok) return;
+      const data = (await res.json()) as { ip?: string };
+      if (data?.ip && typeof data.ip === 'string') {
+        const hashed = hashClientKey(data.ip, 'ip');
+        if (hashed) {
+          this.clientIpHash = hashed;
+          try {
+            window.sessionStorage.setItem(SESSION_IP_HASH_KEY, hashed);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } catch {
+      // 離線或遭阻擋時自動維持 dev_ 裝置雜湊，不影響功能亦不報錯
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 

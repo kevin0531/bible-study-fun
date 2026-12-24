@@ -161,7 +161,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
         {/* 每日高分榜自動登錄提醒 */}
         {!amNewJoiner && hasRecordedHumanScore && (
           <div className="lb-recorded-pill" role="status">
-            🏆 本場真人成績已自動登錄首頁「每日高分排行榜 Top 10」！
+            🏆 本場真人成績已自動登錄首頁「每日高分排行榜 TOP 6」！
           </div>
         )}
 

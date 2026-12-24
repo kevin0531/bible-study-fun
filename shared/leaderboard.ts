@@ -7,6 +7,7 @@ import type {
 import { sanitizeCharacterId, sanitizeName } from './sanitize.ts';
 
 export const MAX_DAILY_SCORE = 9999;
+export const DAILY_LEADERBOARD_TOP_LIMIT = 6;
 
 const GAME_LABEL_MAP: Record<MiniGameId, string> = {
   'trait-link-match': '人物特徵連連看',
@@ -39,6 +40,34 @@ export function formatDateKeyLabel(dateKey: string): string {
   return dateKey.replace(/-/g, '/');
 }
 
+/**
+ * 隱私安全的單向雜湊（雙重 32-bit FNV-1a），只用來辨識是否同 IP／同裝置，
+ * 絕不保存或公開使用者的原始 IP 位址。
+ */
+export function hashClientKey(raw: string, prefix: 'ip' | 'dev' = 'ip'): string {
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned) return '';
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  const salted = `bsp-jw-v1:${prefix}:${cleaned}`;
+  for (let i = 0; i < salted.length; i++) {
+    const code = salted.charCodeAt(i);
+    h1 ^= code;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= code + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const hex1 = (h1 >>> 0).toString(16).padStart(8, '0');
+  const hex2 = (h2 >>> 0).toString(16).padStart(8, '0');
+  return `${prefix}_${hex1}${hex2}`;
+}
+
+export function sanitizeIpHash(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim().toLowerCase();
+  return /^(ip|dev)_[a-f0-9]{8,24}$/.test(trimmed) ? trimmed : undefined;
+}
+
 export function sanitizeLeaderboardEntry(
   raw: unknown,
   todayKey: string,
@@ -52,9 +81,10 @@ export function sanitizeLeaderboardEntry(
   const score = Math.min(MAX_DAILY_SCORE, Math.floor(rawScore));
   if (score <= 0) return null;
 
-  const sourceId = typeof obj.sourceId === 'string' && ALLOWED_SOURCE_IDS.has(obj.sourceId)
-    ? obj.sourceId
-    : 'trait-link-match';
+  const sourceId =
+    typeof obj.sourceId === 'string' && ALLOWED_SOURCE_IDS.has(obj.sourceId)
+      ? obj.sourceId
+      : 'trait-link-match';
 
   const category: LeaderboardCategory = sourceId === 'board' ? 'board' : 'minigame';
   const sourceLabel =
@@ -65,8 +95,9 @@ export function sanitizeLeaderboardEntry(
   const playerName = sanitizeName(obj.playerName, '考查班旅人');
   const characterId = sanitizeCharacterId(obj.characterId, 'moses');
   const ts = typeof obj.ts === 'number' && Number.isFinite(obj.ts) ? obj.ts : Date.now();
+  const ipHash = sanitizeIpHash(obj.ipHash);
   const id =
-    typeof obj.id === 'string' && obj.id.length > 0 && obj.id.length <= 48
+    typeof obj.id === 'string' && obj.id.length > 0 && obj.id.length <= 64
       ? obj.id
       : `lb_${todayKey}_${playerName}_${sourceId}`;
 
@@ -79,52 +110,84 @@ export function sanitizeLeaderboardEntry(
     category,
     sourceId,
     sourceLabel,
+    ipHash,
     ts,
   };
 }
 
 /**
+ * 依分數高到低排序，並強制「同名字」或「同 IP」只保留最高分 1 筆！
+ * - 優先保留帶有真實 ip_ 雜湊的同分紀錄，確保跨裝置／同網路去重準確。
+ */
+export function dedupeByNameAndIp(entries: DailyLeaderboardEntry[]): DailyLeaderboardEntry[] {
+  const sorted = [...entries].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const aHasRealIp = a.ipHash?.startsWith('ip_') ? 1 : 0;
+    const bHasRealIp = b.ipHash?.startsWith('ip_') ? 1 : 0;
+    if (bHasRealIp !== aHasRealIp) return bHasRealIp - aHasRealIp;
+    return a.ts - b.ts;
+  });
+
+  const seenNames = new Set<string>();
+  const seenIps = new Set<string>();
+  const result: DailyLeaderboardEntry[] = [];
+
+  for (const entry of sorted) {
+    const nameKey = entry.playerName.trim().toLowerCase();
+    const ipKey = entry.ipHash;
+    if (seenNames.has(nameKey)) continue;
+    if (ipKey && seenIps.has(ipKey)) continue;
+
+    seenNames.add(nameKey);
+    if (ipKey) seenIps.add(ipKey);
+    result.push(entry);
+  }
+
+  return result;
+}
+
+/**
  * 合併當日高分紀錄：
  * - 自動濾除昨日過期紀錄
- * - 同一位玩家在同一款模式／遊戲內只保留今日最高分（破紀錄自動刷新，避免單人洗版）
- * - 依分數由高到低排序（同分先達成者在前）
+ * - 在每個類別（大富翁／小遊戲）內先按「同名字或同 IP 只留最高分 1 筆」去重，
+ *   保留足夠資料供全榜與分類分頁切換，並避免洗版
  */
 export function mergeDailyLeaderboard(
   existing: DailyLeaderboardEntry[],
   incoming: unknown[],
   todayKey: string,
-  maxStored = 40,
+  maxStored = 30,
 ): DailyLeaderboardEntry[] {
-  const bestByKey = new Map<string, DailyLeaderboardEntry>();
+  const valid: DailyLeaderboardEntry[] = [];
 
-  const consider = (raw: unknown) => {
-    const clean = sanitizeLeaderboardEntry(raw, todayKey);
-    if (!clean) return;
-    const dedupeKey = `${clean.playerName.trim().toLowerCase()}::${clean.sourceId}`;
-    const prev = bestByKey.get(dedupeKey);
-    if (!prev || clean.score > prev.score || (clean.score === prev.score && clean.ts < prev.ts)) {
-      bestByKey.set(dedupeKey, clean);
-    }
-  };
+  for (const item of existing) {
+    const clean = sanitizeLeaderboardEntry(item, todayKey);
+    if (clean) valid.push(clean);
+  }
+  for (const item of incoming) {
+    const clean = sanitizeLeaderboardEntry(item, todayKey);
+    if (clean) valid.push(clean);
+  }
 
-  for (const item of existing) consider(item);
-  for (const item of incoming) consider(item);
+  // 先各自依類別做同名字／同 IP 去重，讓切換「大富翁」與「小遊戲」分頁時都能準確顯示該類別前 6 名
+  const boardClean = dedupeByNameAndIp(valid.filter((e) => e.category === 'board')).slice(0, 15);
+  const miniClean = dedupeByNameAndIp(valid.filter((e) => e.category === 'minigame')).slice(0, 15);
 
-  return Array.from(bestByKey.values())
+  return [...boardClean, ...miniClean]
     .sort((a, b) => b.score - a.score || a.ts - b.ts)
     .slice(0, maxStored);
 }
 
-/** 依類別篩選並回傳今日前 10 名 */
-export function getTopTenLeaderboard(
+/** 依類別篩選、嚴格執行「同名字或同 IP 僅保留最高分 1 筆」，並回傳今日 TOP 6 */
+export function getTopSixLeaderboard(
   entries: DailyLeaderboardEntry[],
   todayKey: string,
   filter: 'all' | LeaderboardCategory = 'all',
 ): DailyLeaderboardEntry[] {
-  return entries
-    .filter((e) => e.dateKey === todayKey && (filter === 'all' || e.category === filter))
-    .sort((a, b) => b.score - a.score || a.ts - b.ts)
-    .slice(0, 10);
+  const filtered = entries.filter(
+    (e) => e.dateKey === todayKey && (filter === 'all' || e.category === filter),
+  );
+  return dedupeByNameAndIp(filtered).slice(0, DAILY_LEADERBOARD_TOP_LIMIT);
 }
 
 /** 從已結算的房間狀態自動萃取出所有真人玩家的今日成績（排除電腦 AI） */
@@ -132,13 +195,13 @@ export function buildLeaderboardEntriesFromRoom(
   room: RoomSnapshot,
   todayKey: string,
   nowTs: number = Date.now(),
+  playerIpHashes?: Record<string, string | undefined>,
 ): DailyLeaderboardEntry[] {
   const entries: DailyLeaderboardEntry[] = [];
 
   if (room.phase === 'party_finished') {
     for (const p of room.players) {
       if (p.isBot) continue;
-      // 聖光旅途大富翁總積分 = 小遊戲累積分 + 聖光之星 × 120 + 星塵 × 5
       const score = Math.min(
         MAX_DAILY_SCORE,
         Math.floor(p.totalMiniGameScore + p.stars * 120 + p.dust * 5),
@@ -153,6 +216,7 @@ export function buildLeaderboardEntriesFromRoom(
         category: 'board',
         sourceId: 'board',
         sourceLabel: '聖光旅途大富翁',
+        ipHash: sanitizeIpHash(playerIpHashes?.[p.id]),
         ts: nowTs,
       });
     }
@@ -177,6 +241,7 @@ export function buildLeaderboardEntriesFromRoom(
         category: 'minigame',
         sourceId: gameId,
         sourceLabel,
+        ipHash: sanitizeIpHash(playerIpHashes?.[r.playerId]),
         ts: nowTs,
       });
     }

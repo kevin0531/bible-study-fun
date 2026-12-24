@@ -80,7 +80,7 @@ export const DailyLeaderboardCard: React.FC<DailyLeaderboardCardProps> = ({
           <p>完成任一場大富翁或聖經小遊戲，你的最高分數就會立刻登上今日前 10 名榜單！</p>
         </div>
       ) : (
-        <ol className="daily-lb-list">
+        <ol className={`daily-lb-list ${topTen.length <= 3 ? 'is-compact-list' : ''}`}>
           {topTen.map((item, idx) => {
             const char = CHARACTERS_BY_ID[item.characterId];
             const isMe =

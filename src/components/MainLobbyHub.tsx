@@ -135,22 +135,26 @@ export const MainLobbyHub: React.FC<MainLobbyHubProps> = ({
                   role="listitem"
                   className={`room-dir-item status-${item.status}`}
                 >
-                  <CharacterAvatar characterId={item.hostCharacterId} size={44} />
-                  <div className="room-dir-info">
-                    <div className="room-dir-top">
-                      <span className="room-dir-code">{item.code}</span>
-                      <strong>
-                        {item.mode === 'board'
-                          ? '🎲 聖光旅途大富翁'
-                          : `${gameDef?.icon ?? '🎮'} ${gameDef?.title ?? '聖經小遊戲'}`}
-                      </strong>
+                  <div className="room-dir-header">
+                    <CharacterAvatar characterId={item.hostCharacterId} size={42} />
+                    <div className="room-dir-info">
+                      <div className="room-dir-top">
+                        <span className="room-dir-code">{item.code}</span>
+                        <strong>
+                          {item.mode === 'board'
+                            ? '🎲 聖光旅途大富翁'
+                            : `${gameDef?.icon ?? '🎮'} ${gameDef?.title ?? '聖經小遊戲'}`}
+                        </strong>
+                      </div>
+                      <div className="room-dir-meta">
+                        <span>房主：{item.hostName}</span>
+                        <span>
+                          <Users size={12} /> {item.playerCount}/{item.maxPlayers} 人
+                        </span>
+                      </div>
                     </div>
-                    <div className="room-dir-meta">
-                      <span>房主：{item.hostName}</span>
-                      <span>
-                        <Users size={12} /> {item.playerCount}/{item.maxPlayers} 人
-                      </span>
-                    </div>
+                  </div>
+                  <div className="room-dir-footer">
                     <span className={`room-status-pill pill-status-${item.status}`}>
                       {item.status === 'waiting'
                         ? '🟢 '
@@ -159,8 +163,8 @@ export const MainLobbyHub: React.FC<MainLobbyHubProps> = ({
                           : '🎮 '}
                       {item.statusLabel}
                     </span>
+                    <div className="room-dir-action">{renderRoomAction(item)}</div>
                   </div>
-                  <div className="room-dir-action">{renderRoomAction(item)}</div>
                 </div>
               );
             })}

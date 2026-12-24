@@ -2782,9 +2782,9 @@
 /* Main Lobby Hub: Live Room Directory + Global Lobby Chat */
 .main-hub-grid {
   display: grid;
-  grid-template-columns: 1.08fr 1fr;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .hub-rooms-card,
@@ -2792,6 +2792,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .hub-card-head {
@@ -2801,17 +2802,24 @@
   gap: 8px;
 }
 
+.hub-card-head .mini-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .hub-head-title {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .hub-head-title h3 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.16rem;
+  white-space: nowrap;
 }
 
 .hub-rooms-empty {
@@ -2838,18 +2846,36 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 290px;
+  max-height: 310px;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .room-dir-item {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
   border-radius: 16px;
   border: 2.5px solid var(--ink-primary);
   background: #fffdf7;
+}
+
+.room-dir-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.room-dir-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(22, 50, 79, 0.14);
 }
 
 .room-dir-item.status-finished {
@@ -2866,7 +2892,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .room-dir-top {
@@ -2874,7 +2900,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+}
+
+.room-dir-top strong {
+  word-break: keep-all;
 }
 
 .room-dir-code {
@@ -2947,6 +2977,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-top: auto;
   padding-top: 10px;
   border-top: 2px dashed rgba(22, 50, 79, 0.16);
 }
@@ -2955,6 +2986,7 @@
   font-size: 0.86rem;
   font-weight: 800;
   color: var(--ink-secondary);
+  white-space: nowrap;
 }
 
 .code-input-sm {
@@ -2964,7 +2996,9 @@
 }
 
 .hub-chat-box {
-  height: 215px;
+  flex: 1;
+  min-height: 195px;
+  max-height: 260px;
 }
 
 .hub-guest-dot {
@@ -2977,6 +3011,11 @@
   place-items: center;
   font-size: 0.9rem;
   flex-shrink: 0;
+}
+
+.hub-chat-card .chat-quick-row {
+  flex-wrap: wrap;
+  overflow-x: visible;
 }
 
 .hub-chat-form {
@@ -3000,8 +3039,9 @@
 }
 
 @media (max-width: 560px) {
-  .room-dir-item {
-    flex-wrap: wrap;
+  .room-dir-footer {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .room-dir-action {
@@ -3153,6 +3193,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.daily-lb-list.is-compact-list {
+  grid-template-columns: 1fr;
 }
 
 .daily-lb-row {

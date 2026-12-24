@@ -170,8 +170,8 @@ export function App() {
       gameId,
       headingLabel:
         mode === 'board'
-          ? `建立多人考查班桌遊（${boardRounds} 回合）`
-          : `建立多人考查班：${gameName}`,
+          ? `建立多人桌遊房（${boardRounds} 回合）`
+          : `建立多人房・${gameName}`,
     });
   };
 
@@ -280,28 +280,28 @@ export function App() {
           {qrInviteBannerCode && (
             <section className="party-card qr-welcome-banner">
               <div>
-                <strong>📱 已掃描考查班房間代碼：{qrInviteBannerCode}</strong>
-                <span>點擊下方按鈕先選好你的聖經人物並輸入暱稱，就能立即加入！</span>
+                <strong>📱 準備加入房間 {qrInviteBannerCode}</strong>
+                <span>挑好聖經人物、寫上名字，馬上和大家一起玩！</span>
               </div>
               <button
                 type="button"
                 className="party-btn btn-green"
                 onClick={() => openJoinRoomWizard(undefined, qrInviteBannerCode)}
               >
-                挑選角色並加入 {qrInviteBannerCode}
+                選角加入 {qrInviteBannerCode}
               </button>
             </section>
           )}
 
-          {/* 瑪利歐賽車風：主角角色立牌區 */}
+          {/* 主角角色立牌區 */}
           <section className="party-card hero-roster-stage" style={{ backgroundColor: myChar.bgColor }}>
             <div className="hero-stage-top">
               <div className="hero-tags">
-                <span className="mini-chip chip-green">零血腥・全年齡</span>
-                <span className="mini-chip chip-teal">iOS ＆ Android 掃碼即玩</span>
-                <span className="mini-chip chip-gold">精讀本聖經 66 卷互動</span>
+                <span className="mini-chip chip-green">老少咸宜</span>
+                <span className="mini-chip chip-teal">手機掃碼免安裝</span>
+                <span className="mini-chip chip-gold">精讀本 66 卷</span>
               </div>
-              <h2>選好聖經人物，一起玩考查班小遊戲！</h2>
+              <h2>選一位聖經人物，邊玩邊認識聖經！</h2>
             </div>
 
             <div className="hero-character-strip">
@@ -325,7 +325,7 @@ export function App() {
                   </span>
                 </div>
                 <p className="hero-skill-line">
-                  ⚡ {myChar.skill.shortDesc} ｜ 🎲 特色骰：{myChar.customDiceName}
+                  ⚡ {myChar.skill.shortDesc} ｜ 🎲 {myChar.customDiceName}
                 </p>
               </div>
 
@@ -334,18 +334,18 @@ export function App() {
                 className="party-btn btn-amber hero-roster-cta"
                 onClick={() => setShowRoster(true)}
               >
-                <Sparkles size={16} /> 選擇 10 位聖經角色
+                <Sparkles size={16} /> 切換聖經人物
               </button>
             </div>
           </section>
 
-          {/* 核心主打：24 格聖光旅途考查班桌遊 */}
+          {/* 核心主打：24 格聖光旅途大富翁 */}
           <section className="party-card board-featured-card">
             <div className="featured-left">
-              <span className="mini-chip chip-coral">招牌桌遊模式・Super Mario Party 玩法</span>
-              <h3>🎲 聖光旅途 24 格大富翁桌遊</h3>
+              <span className="mini-chip chip-coral">多人首選・大富翁桌遊</span>
+              <h3>🎲 聖光旅途大富翁</h3>
               <p>
-                擲出你的聖經角色專屬特色骰子！走遍紅海、伯利恆與加利利湖收集星塵點亮聖光之星，每回合全員自動開打不同聖經小遊戲，終局更有 Bonus Stars 逆轉大獎！
+                擲出角色專屬骰子，走訪聖經經典地標、集星塵點亮聖光之星；每回合輪流玩不同小遊戲，最後還有加碼翻盤獎！
               </p>
 
               <div className="round-pills" role="group" aria-label="桌遊回合數">
@@ -368,24 +368,24 @@ export function App() {
                 className="party-btn btn-green btn-lg"
                 onClick={() => handleStartSolo('board')}
               >
-                <Dices size={20} /> 單人＋AI 立刻開桌
+                <Dices size={20} /> 單人配電腦開玩
               </button>
               <button
                 type="button"
                 className="party-btn btn-teal btn-lg"
                 onClick={() => openCreateRoomWizard('board')}
               >
-                <QrCode size={20} /> 開多人房（掃 QR Code）
+                <QrCode size={20} /> 開多人房邀好友
               </button>
             </div>
           </section>
 
-          {/* 自由選玩書架：首發 5 款可擴充聖經小遊戲 */}
-          <section className="shelf-section" aria-label="自由選玩小遊戲書架">
+          {/* 精選聖經小遊戲書架 */}
+          <section className="shelf-section" aria-label="精選聖經小遊戲">
             <div className="shelf-head">
               <div>
-                <h3>🎮 自由選玩小遊戲書架（首發 5 款・持續擴充）</h3>
-                <p>單人隨時練手感，或開房跟最多 8 位考查班夥伴免拆房輪流玩透透！</p>
+                <h3>🎮 精選聖經小遊戲</h3>
+                <p>可單人練習，也能開房揪最多 8 人一起玩，換遊戲免重新掃碼。</p>
               </div>
             </div>
 
@@ -412,14 +412,14 @@ export function App() {
                       className="party-btn btn-green btn-sm"
                       onClick={() => handleStartSolo('freeplay', g.id)}
                     >
-                      單人速玩
+                      單人練習
                     </button>
                     <button
                       type="button"
                       className="party-btn btn-cream btn-sm"
                       onClick={() => openCreateRoomWizard('freeplay', g.id)}
                     >
-                      <Users size={15} /> 多人開房
+                      <Users size={15} /> 開多人房
                     </button>
                   </div>
                 </article>
@@ -428,7 +428,7 @@ export function App() {
 
             {/* 預告擴充條 */}
             <div className="upcoming-strip">
-              <strong>✨ 未來擴充小遊戲插槽已就緒：</strong>
+              <strong>✨ 更多新玩法陸續推出：</strong>
               <div className="upcoming-chips">
                 {UPCOMING_MINI_GAMES.map((u) => (
                   <span key={u.id} className="upcoming-pill" title={u.tagline}>
@@ -439,21 +439,13 @@ export function App() {
             </div>
           </section>
 
-          {/* 快速輸入 4 碼加入考查班房間 */}
+          {/* 快速輸入 4 碼加入房間 */}
           <section className="party-card join-bar-card">
             <form className="join-form" onSubmit={openJoinRoomWizard}>
               <div className="join-info">
-                <strong>🔗 輸入代碼加入考查班房間</strong>
+                <strong>🔗 已經有房間代碼？</strong>
                 <span>
-                  iOS／Android 跨平台同步（
-                  {connStatus === 'connected'
-                    ? '連線就緒'
-                    : connStatus === 'connecting'
-                      ? '連線中…'
-                      : import.meta.env.DEV
-                        ? '本機區網待命'
-                        : 'WebRTC P2P 待命'}
-                  ）
+                  手機掃碼或輸入 4 碼房號，iOS 與 Android 都能立刻加入
                 </span>
               </div>
               <div className="join-controls">
@@ -462,7 +454,7 @@ export function App() {
                   className="code-input"
                   value={joinCodeInput}
                   maxLength={6}
-                  placeholder="4 碼房號"
+                  placeholder="輸入 4 碼"
                   aria-label="4 碼房間代碼"
                   onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
                 />
@@ -476,11 +468,11 @@ export function App() {
           {/* 精讀本聖經資料來源與低調署名 */}
           <footer className="platform-footer">
             <span>
-              本平台人物特質與 66 卷分類參考{' '}
+              人物特色與 66 卷資料參考{' '}
               <a href={STUDY_BIBLE_INDEX_URL} target="_blank" rel="noreferrer">
                 JW.ORG《精讀本聖經》聖經卷目 <ExternalLink size={12} />
               </a>
-              ・全程零暴力零血腥，適合考查班與家庭同樂
+              ・適合考查班、親友與家庭同樂
             </span>
             <span className="subtle-credit" aria-label="作者署名">
               Vibe coded by 小凱 (2026)

@@ -259,11 +259,11 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
                   onLaunchMiniGame(room.selectedGameId);
                 }}
               >
-                <Play size={20} /> 全員開打！爭奪 +10 星塵
+                <Play size={20} /> 開始本輪小遊戲！（第 1 名 +10 星塵）
               </button>
             </div>
           ) : (
-            <div className="waiting-pill">⏳ 等待房主按下「全員開打」開始小遊戲…</div>
+            <div className="waiting-pill">⏳ 等待房主開始本輪小遊戲…</div>
           )}
         </section>
       ) : pendingQuizCard && pendingQuizCard.quizOptions ? (

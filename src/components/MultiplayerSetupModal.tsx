@@ -63,7 +63,7 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
     const trimmed = nickname.replace(/[\u0000-\u001F\u007F<>]/g, '').trim();
     if (!trimmed) {
       partyAudio.playOops();
-      setNameError('請自行輸入你的暱稱，方便考查班夥伴在房間認出你喔！');
+      setNameError('請先寫上你的名字，讓房間裡的夥伴認出你喔！');
       inputRef.current?.focus();
       return;
     }
@@ -84,8 +84,8 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
             <span className="mini-chip chip-teal">{intent.headingLabel}</span>
             <h2 className="wizard-title">
               {step === 'character'
-                ? '步驟 1／2：先挑選你的聖經人物'
-                : '步驟 2／2：自行輸入你的暱稱'}
+                ? '步驟 1／2：選一位聖經人物'
+                : '步驟 2／2：寫上你的名字'}
             </h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="關閉報到視窗">
@@ -179,7 +179,7 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
                 className="party-btn btn-green btn-lg"
                 onClick={handleGoToNickname}
               >
-                選定「{char.name}」，下一步填暱稱 <ArrowRight size={18} />
+                選「{char.name}」，下一步 <ArrowRight size={18} />
               </button>
             </div>
           </>
@@ -213,10 +213,10 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
             {/* 自行輸入暱稱區 */}
             <div className="nickname-field-box">
               <label htmlFor="multiplayer-nickname-input" className="nickname-label">
-                <UserRound size={18} /> 請自行輸入你的暱稱
+                <UserRound size={18} /> 請輸入你的名字或暱稱
               </label>
               <p className="nickname-helper">
-                最多 14 個字，會顯示在考查班房間、桌遊棋盤與排行榜上。
+                最多 14 字，會顯示在房間名單、棋盤與排行榜上。
               </p>
 
               <div className="nickname-input-wrap">
@@ -275,8 +275,8 @@ export const MultiplayerSetupModal: React.FC<MultiplayerSetupModalProps> = ({
               <button type="submit" className="party-btn btn-green btn-lg">
                 <Check size={20} />{' '}
                 {intent.action === 'create'
-                  ? '完成報到，建立多人考查班房！'
-                  : `完成報到，加入房間 ${intent.roomCode ?? ''}！`}
+                  ? '建立多人房間！'
+                  : `加入房間 ${intent.roomCode ?? ''}！`}
               </button>
             </div>
           </form>

@@ -129,10 +129,10 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
           <div>
             <span className="room-code-label">
               {connStatus === 'connected'
-                ? '🟢 線上房間已就緒・iOS 與 Android 掃碼免安裝即玩'
+                ? '🟢 房間已就緒・親友可直接掃碼加入'
                 : connStatus === 'connecting'
-                  ? '🟡 正在建立跨平台連線（約 1～2 秒）…'
-                  : '🔴 尚未連上多人信令（可先補 AI 單機遊玩，或檢查網路）'}
+                  ? '🟡 房間準備中（約 1～2 秒）…'
+                  : '🔴 連線暫時不穩（可先加電腦夥伴，或檢查網路）'}
             </span>
             <div className="room-code-value">{room.code}</div>
           </div>
@@ -155,8 +155,8 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
           <div className="qr-inline-box">
             {qrDataUrl && <img src={qrDataUrl} alt="掃描 QR Code 加入房間" className="qr-img" />}
             <div className="qr-copy">
-              <h4>📱 親友打開手機相機掃描即可進房！</h4>
-              <p>免下載 App，支援 iOS Safari 與 Android Chrome 跨平台即時同步。</p>
+              <h4>📱 手機相機一掃就能進房！</h4>
+              <p>免下載 App，支援 iOS 與 Android 直接一起玩。</p>
               <code className="join-url-code">{joinUrl}</code>
             </div>
           </div>
@@ -223,9 +223,9 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
       {/* 房間成員與所選聖經角色 */}
       <section className="party-card">
         <div className="roster-section-head">
-          <h3>已加入的聖經小隊（{room.players.length}/8）</h3>
+          <h3>房間裡的夥伴（{room.players.length}/8）</h3>
           <button type="button" className="party-btn btn-cream btn-sm" onClick={onOpenRoster}>
-            <Sparkles size={15} /> 換我的角色（{me ? CHARACTERS_BY_ID[me.characterId].name : '摩西'}）
+            <Sparkles size={15} /> 換人物（{me ? CHARACTERS_BY_ID[me.characterId].name : '摩西'}）
           </button>
         </div>
 
@@ -245,7 +245,7 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
                 <span className="lpt-char">
                   {char.name}・{char.skill.name}
                 </span>
-                <span className="lpt-tag">{p.isBot ? '🤖 AI 夥伴' : '📱 真人玩家'}</span>
+                <span className="lpt-tag">{p.isBot ? '🤖 電腦夥伴' : '📱 真人'}</span>
               </div>
             );
           })}
@@ -259,12 +259,12 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
             <div className="bot-btn-group">
               {room.players.length < 4 && (
                 <button type="button" className="party-btn btn-cream" onClick={onFillBots}>
-                  <Bot size={18} /> 補滿 AI 聖經夥伴
+                  <Bot size={18} /> 加入電腦夥伴
                 </button>
               )}
               {hasBots && (
                 <button type="button" className="party-btn btn-cream" onClick={onRemoveBots}>
-                  移除 AI
+                  移除電腦
                 </button>
               )}
             </div>
@@ -277,7 +277,7 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
                 onStartParty();
               }}
             >
-              <Play size={22} /> {room.mode === 'board' ? '開始聖光旅途桌遊！' : '開始多人小遊戲！'}
+              <Play size={22} /> {room.mode === 'board' ? '開始桌遊！' : '開始遊戲！'}
             </button>
           </>
         ) : (

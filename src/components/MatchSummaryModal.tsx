@@ -64,7 +64,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
         {/* 終局 Bonus Stars 加碼獎 */}
         {isFinal && room.bonusAwards.length > 0 && (
           <div className="bonus-awards-box">
-            <h3>🌟 終局加碼大獎（Bonus Stars）</h3>
+            <h3>🌟 終局加碼星光獎</h3>
             <div className="bonus-awards-grid">
               {room.bonusAwards.map((award) => {
                 const winner = room.players.find((p) => p.id === award.playerId);
@@ -148,7 +148,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
             <>
               {isHost && (
                 <button type="button" className="party-btn btn-green btn-lg" onClick={onReturnLobby}>
-                  <RotateCcw size={18} /> 回到房間再玩一局（不拆房）
+                  <RotateCcw size={18} /> 回到房間再玩一局
                 </button>
               )}
               <button type="button" className="party-btn btn-cream" onClick={onExitHome}>
@@ -171,7 +171,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
               {isHost ? (
                 <>
                   <div className="quick-swap-row">
-                    <span>免重新掃碼，直接換下一款小遊戲：</span>
+                    <span>免重開房間，直接換玩下一款：</span>
                     {MINI_GAME_REGISTRY.map((g) => (
                       <button
                         key={g.id}

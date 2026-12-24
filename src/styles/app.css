@@ -2486,3 +2486,139 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Bug Report Modal & Footer Link */
+.footer-sub-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+
+.footer-sub-row .subtle-credit {
+  margin-top: 0;
+}
+
+.footer-bug-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(22, 50, 79, 0.28);
+  background: rgba(255, 253, 247, 0.85);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.footer-bug-link:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.inline-icon {
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+
+.bug-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bug-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.bug-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.bug-cat-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 2px solid rgba(22, 50, 79, 0.28);
+  background: #fff9eb;
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.bug-cat-btn.is-selected {
+  border-color: var(--ink-primary);
+  background: #fef0c7;
+  box-shadow: var(--shadow-toy-sm);
+}
+
+.bug-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink-primary);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.bug-env-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  background: #f8f2e2;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.bug-env-toggle input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.bug-copied-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--olive-green-dark);
+  background: #dcfce7;
+  color: #115e3b;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.bug-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .bug-category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bug-actions-row {
+    flex-direction: column-reverse;
+  }
+
+  .bug-actions-row .party-btn {
+    width: 100%;
+  }
+}

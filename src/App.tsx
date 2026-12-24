@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  Bug,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -23,6 +24,7 @@ import {
 } from '../shared/protocol';
 import { PartyBoardView } from './board/PartyBoardView';
 import { BibleCodexModal } from './components/BibleCodexModal';
+import { BugReportModal } from './components/BugReportModal';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { CharacterRosterModal } from './components/CharacterRosterModal';
 import { LobbyRoom } from './components/LobbyRoom';
@@ -63,6 +65,7 @@ export function App() {
 
   const [showRoster, setShowRoster] = useState(false);
   const [showCodex, setShowCodex] = useState(false);
+  const [showBugReport, setShowBugReport] = useState(false);
   const [showcaseIdx, setShowcaseIdx] = useState(0);
 
   // 多人開房／掃碼進房兩步驟精靈（先選聖經人物 → 再自行輸入暱稱）
@@ -529,7 +532,7 @@ export function App() {
             </form>
           </section>
 
-          {/* 精讀本聖經資料來源與低調署名 */}
+          {/* 精讀本聖經資料來源、問題回報與低調署名 */}
           <footer className="platform-footer">
             <span>
               人物特色與 66 卷資料參考{' '}
@@ -538,9 +541,18 @@ export function App() {
               </a>
               ・適合考查班、親友與家庭同樂
             </span>
-            <span className="subtle-credit" aria-label="作者署名">
-              Vibe coded by 小凱 (2026)
-            </span>
+            <div className="footer-sub-row">
+              <button
+                type="button"
+                className="footer-bug-link"
+                onClick={() => setShowBugReport(true)}
+              >
+                <Bug size={13} /> 發現 Bug 或有建議？點此回報
+              </button>
+              <span className="subtle-credit" aria-label="作者署名">
+                Vibe coded by 小凱 (2026)
+              </span>
+            </div>
           </footer>
         </div>
       );
@@ -674,6 +686,15 @@ export function App() {
           <button
             type="button"
             className="icon-btn"
+            aria-label="回報問題"
+            title="回報 Bug 或建議"
+            onClick={() => setShowBugReport(true)}
+          >
+            <Bug size={18} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
             aria-label={profile.soundMuted ? '開啟音效' : '靜音'}
             onClick={() => setProfile((p) => ({ ...p, soundMuted: !p.soundMuted }))}
           >
@@ -707,6 +728,23 @@ export function App() {
         <BibleCodexModal
           exploredBookIds={profile.exploredBookIds}
           onClose={() => setShowCodex(false)}
+        />
+      )}
+
+      {showBugReport && (
+        <BugReportModal
+          currentContext={
+            !room
+              ? '首頁'
+              : room.phase === 'lobby'
+                ? '多人房間大廳'
+                : room.phase === 'board_turn' || room.phase === 'minigame_intro'
+                  ? `聖光旅途大富翁（第 ${room.board.currentRound}/${room.board.maxRounds} 回合）`
+                  : room.phase === 'minigame_playing' && room.activeMiniGame
+                    ? `小遊戲：${MINI_GAMES_BY_ID[room.activeMiniGame.gameId].title}`
+                    : '遊戲結算畫面'
+          }
+          onClose={() => setShowBugReport(false)}
         />
       )}
     </div>

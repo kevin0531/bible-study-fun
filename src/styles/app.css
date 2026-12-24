@@ -3318,3 +3318,293 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   同心建方舟（Ark Builders）小遊戲舞台與視覺
+   ========================================================= */
+.ark-builders-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ark-team-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: linear-gradient(135deg, #f0fbf5 0%, #fff8e6 100%);
+}
+
+.ark-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.ark-team-head span {
+  font-family: var(--font-display);
+  color: #0e7a4b;
+}
+
+.ark-team-track {
+  height: 11px;
+  border-radius: 999px;
+  border: 2px solid var(--ink-primary);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.ark-team-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2bb673 0%, #f5a623 100%);
+  transition: width 0.35s ease;
+}
+
+.ark-team-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ark-builder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(22, 50, 79, 0.25);
+  background: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.ark-builder-chip.is-me {
+  border-color: #2bb673;
+  background: #e6faef;
+}
+
+.ark-builder-chip em {
+  font-style: normal;
+  color: var(--ink-secondary);
+}
+
+.ark-visual-wrap {
+  border: 3px solid var(--ink-primary);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ebf6ff;
+  box-shadow: 0 4px 0 var(--ink-primary);
+}
+
+.ark-visual-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 215px;
+}
+
+@keyframes arkPiecePop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ark-piece-pop,
+.ark-rainbow-group {
+  transform-origin: center;
+  animation: arkPiecePop 0.36s ease-out;
+}
+
+.ark-task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 3px solid var(--ink-primary);
+  background: #fffdf6;
+  box-shadow: 0 4px 0 var(--ink-primary);
+}
+
+.ark-task-card.is-boarding {
+  background: linear-gradient(180deg, #f2fcf6 0%, #fffdf6 100%);
+}
+
+.ark-task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+}
+
+.ark-question-prompt {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.ark-blueprint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ark-crate-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fff7e6;
+  box-shadow: 0 4px 0 var(--ink-primary);
+  color: var(--ink-primary);
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.ark-crate-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #ffefc8;
+}
+
+.ark-crate-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink-primary);
+}
+
+.ark-crate-btn.is-eliminated {
+  opacity: 0.28;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ark-crate-btn.is-hinted {
+  background: #fff1b8;
+  border-color: #d98200;
+  box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.7), 0 4px 0 #9c5b00;
+}
+
+.ark-crate-btn.is-wrong {
+  background: #ffe1dd;
+  border-color: #d9483b;
+}
+
+.ark-crate-icon {
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.ark-crate-label {
+  line-height: 1.3;
+}
+
+.ark-ramp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ark-animal-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 8px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink-primary);
+  background: #ffffff;
+  box-shadow: 0 4px 0 var(--ink-primary);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.ark-animal-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #fff9e6;
+}
+
+.ark-animal-tile.is-selected {
+  background: #ffe699;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.55), 0 4px 0 var(--ink-primary);
+}
+
+.ark-animal-tile.is-hinted {
+  background: #e6faef;
+  border-color: #1e9e6b;
+  box-shadow: 0 0 0 3px rgba(43, 182, 115, 0.45), 0 4px 0 #0e6b43;
+}
+
+.ark-animal-tile.is-boarded {
+  background: #dcfce7;
+  border-color: #1e9e6b;
+  color: #115e3b;
+  opacity: 0.72;
+  box-shadow: none;
+  cursor: default;
+}
+
+.ark-animal-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.ark-animal-tile strong {
+  font-size: 0.9rem;
+}
+
+.ark-complete-card {
+  text-align: center;
+  padding: 20px 16px;
+  background: linear-gradient(135deg, #e8f9ff 0%, #fff7d6 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ark-complete-emoji {
+  font-size: 2.3rem;
+}
+
+.ark-complete-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+}
+
+.ark-complete-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 560px) {
+  .ark-blueprint-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ark-animal-emoji {
+    font-size: 1.75rem;
+  }
+}

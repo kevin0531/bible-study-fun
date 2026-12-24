@@ -52,6 +52,7 @@ const MAX_BOOKS_DELTA_PER_ROUND = 25;
 const MINI_GAME_DURATION: Record<MiniGameId, number> = {
   'trait-link-match': 45,
   'bible-memory-flip': 55,
+  'ark-builders': 50,
   'clue-kart-rally': 55,
   'scroll-rush-sorter': 35,
   'timeline-express': 45,
@@ -61,6 +62,7 @@ const MINI_GAME_DURATION: Record<MiniGameId, number> = {
 const BOARD_MINI_GAME_DURATION: Record<MiniGameId, number> = {
   'trait-link-match': 30,
   'bible-memory-flip': 38,
+  'ark-builders': 35,
   'clue-kart-rally': 35,
   'scroll-rush-sorter': 25,
   'timeline-express': 32,

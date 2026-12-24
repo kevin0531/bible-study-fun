@@ -3,6 +3,7 @@ import type { CharacterId, SkillEffectType } from '../src/data/characters.ts';
 export type MiniGameId =
   | 'trait-link-match'
   | 'bible-memory-flip'
+  | 'ark-builders'
   | 'clue-kart-rally'
   | 'scroll-rush-sorter'
   | 'timeline-express';
@@ -10,6 +11,7 @@ export type MiniGameId =
 export const MINI_GAME_IDS: MiniGameId[] = [
   'trait-link-match',
   'bible-memory-flip',
+  'ark-builders',
   'clue-kart-rally',
   'scroll-rush-sorter',
   'timeline-express',

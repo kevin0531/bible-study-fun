@@ -1,4 +1,5 @@
 import type { MiniGameId } from '../../shared/protocol';
+import { ArkBuildersGame } from './arkBuilders/ArkBuildersGame';
 import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
 import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
 import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
@@ -36,6 +37,19 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     accentColor: '#7C4DFF',
     howToPlay: '開局先亮牌 1.8 秒，蓋牌後翻開兩張卡片，把聖經人物與對應故事配成一對就能得分！',
     Component: BibleMemoryFlipGame,
+  },
+  {
+    id: 'ark-builders',
+    title: '同心建方舟',
+    shortTitle: '同心建方舟',
+    subtitle: '依創世記藍圖選材施工，再迎接成對可愛動物登上方舟！',
+    icon: '⛵',
+    badge: '新登場・協力',
+    durationSec: 50,
+    bibleFocus: '創世記 6～9 章方舟建造與彩虹之約',
+    accentColor: '#C86D2D',
+    howToPlay: '依序答對上帝給挪亞的建造藍圖，並點選兩隻相同動物送牠們成對登船，集齊 8 個階段就能點亮彩虹完工！',
+    Component: ArkBuildersGame,
   },
   {
     id: 'clue-kart-rally',
@@ -83,6 +97,5 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
 ) as Record<MiniGameId, MiniGameDefinition>;
 
 export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
-  { id: 'coop-ark', title: '同心建方舟', icon: '⛵', tagline: '全員合力答題收集木材與動物徽章' },
   { id: 'bible-map-pin', title: '聖經地圖指指看', icon: '🗺️', tagline: '在地中海插畫地圖點出紅海、伯利恆與加利利湖' },
 ];

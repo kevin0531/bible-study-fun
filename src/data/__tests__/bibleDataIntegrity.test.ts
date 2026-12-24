@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ARK_ANIMALS, ARK_BLUEPRINT_STAGE_POOLS } from '../arkQuestions.ts';
 import { BIBLE_BOOKS, BIBLE_BOOKS_BY_ID } from '../bibleBooks.ts';
 import { CHARACTERS, CHARACTERS_BY_ID } from '../characters.ts';
 import {
@@ -56,6 +57,18 @@ describe('Study Bible 66-book and character data integrity', () => {
     for (const ev of TIMELINE_EVENTS) {
       expect(BIBLE_BOOKS_BY_ID[ev.bookId]).toBeDefined();
     }
+
+    expect(ARK_BLUEPRINT_STAGE_POOLS).toHaveLength(6);
+    expect(ARK_ANIMALS.length).toBeGreaterThanOrEqual(8);
+    for (const pool of ARK_BLUEPRINT_STAGE_POOLS) {
+      expect(pool.questions.length).toBeGreaterThanOrEqual(2);
+      for (const q of pool.questions) {
+        expect(BIBLE_BOOKS_BY_ID[q.bookId]).toBeDefined();
+        expect(q.options).toHaveLength(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
+      }
+    }
   });
 
   it('enforces 100% zero bloodshed / zero violence wording across all game text', () => {
@@ -67,6 +80,8 @@ describe('Study Bible 66-book and character data integrity', () => {
       CLUE_RALLY_QUESTIONS,
       TIMELINE_EVENTS,
       BOARD_SURPRISE_CARDS,
+      ARK_BLUEPRINT_STAGE_POOLS,
+      ARK_ANIMALS,
     });
 
     for (const term of FORBIDDEN_VIOLENT_TERMS) {

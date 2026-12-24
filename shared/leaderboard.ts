@@ -11,6 +11,7 @@ export const MAX_DAILY_SCORE = 9999;
 const GAME_LABEL_MAP: Record<MiniGameId, string> = {
   'trait-link-match': '人物特徵連連看',
   'bible-memory-flip': '聖經記憶翻翻樂',
+  'ark-builders': '同心建方舟',
   'clue-kart-rally': '剝洋蔥線索競速',
   'scroll-rush-sorter': '66 卷經書快分類',
   'timeline-express': '聖經故事排排站',
@@ -20,6 +21,7 @@ const ALLOWED_SOURCE_IDS = new Set<string>([
   'board',
   'trait-link-match',
   'bible-memory-flip',
+  'ark-builders',
   'clue-kart-rally',
   'scroll-rush-sorter',
   'timeline-express',

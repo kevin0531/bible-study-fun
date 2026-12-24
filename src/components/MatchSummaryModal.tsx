@@ -34,6 +34,19 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
   );
 
   const medals = ['🥇', '🥈', '🥉'];
+  const rankedIds = new Set((room.activeMiniGame?.rankings ?? []).map((r) => r.playerId));
+  const nextRoundJoiners = !isFinal
+    ? room.players.filter((p) => !p.isBot && !rankedIds.has(p.id))
+    : [];
+  const amNewJoiner = nextRoundJoiners.some((p) => p.id === myPlayerId);
+  const hasRecordedHumanScore = isFinal
+    ? room.players.some(
+        (p) => !p.isBot && p.totalMiniGameScore + p.stars * 120 + p.dust * 5 > 0,
+      )
+    : (room.activeMiniGame?.rankings ?? []).some((r) => {
+        const pl = room.players.find((p) => p.id === r.playerId);
+        return Boolean(pl) && !pl!.isBot && r.score > 0;
+      });
 
   return (
     <div className="summary-screen">
@@ -126,6 +139,32 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
               ))}
         </div>
 
+        {/* 本局結束後新選角加入準備下一局的夥伴提示 */}
+        {nextRoundJoiners.length > 0 && (
+          <div className="next-round-joiners-bar" role="status">
+            <strong>
+              {amNewJoiner
+                ? '✅ 你已選好角色加入本房，準備參加下一局！'
+                : '🎉 有新夥伴加入準備下一局：'}
+            </strong>
+            <div className="joiner-chips">
+              {nextRoundJoiners.map((p) => (
+                <span key={p.id} className="mini-chip chip-green">
+                  <CharacterAvatar characterId={p.characterId} size={20} />
+                  {p.name}（{CHARACTERS_BY_ID[p.characterId].name}）
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 每日高分榜自動登錄提醒 */}
+        {!amNewJoiner && hasRecordedHumanScore && (
+          <div className="lb-recorded-pill" role="status">
+            🏆 本場真人成績已自動登錄首頁「每日高分排行榜 Top 10」！
+          </div>
+        )}
+
         {/* 精讀本延伸閱讀鼓勵條 */}
         <div className="study-cta-bar">
           <div>
@@ -146,10 +185,12 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
         <div className="summary-actions">
           {isFinal ? (
             <>
-              {isHost && (
+              {isHost ? (
                 <button type="button" className="party-btn btn-green btn-lg" onClick={onReturnLobby}>
                   <RotateCcw size={18} /> 回到房間再玩一局
                 </button>
+              ) : (
+                <div className="waiting-pill">⏳ 等待房主回到房間開啟下一局…</div>
               )}
               <button type="button" className="party-btn btn-cream" onClick={onExitHome}>
                 <Home size={18} /> 返回首頁

@@ -120,6 +120,54 @@ export interface ChatMessage {
   text: string;
 }
 
+export interface HubChatMessage {
+  id: string;
+  ts: number;
+  senderName: string;
+  characterId?: CharacterId;
+  text: string;
+}
+
+export type DirectoryRoomStatus = 'waiting' | 'playing' | 'finished';
+
+export interface RoomDirectoryItem {
+  code: string;
+  hostName: string;
+  hostCharacterId: CharacterId;
+  mode: PartyMode;
+  selectedGameId: MiniGameId;
+  phase: RoomPhase;
+  status: DirectoryRoomStatus;
+  statusLabel: string;
+  playerCount: number;
+  maxPlayers: number;
+  joinable: boolean;
+  updatedAt: number;
+}
+
+export type LeaderboardCategory = 'board' | 'minigame';
+
+export interface DailyLeaderboardEntry {
+  id: string;
+  /** 本地日期鍵 YYYY-MM-DD（每日 00:00 自動換日重置） */
+  dateKey: string;
+  playerName: string;
+  characterId: CharacterId;
+  score: number;
+  category: LeaderboardCategory;
+  sourceId: string;
+  sourceLabel: string;
+  ts: number;
+}
+
+export interface HubSnapshot {
+  rooms: RoomDirectoryItem[];
+  chat: HubChatMessage[];
+  leaderboard: DailyLeaderboardEntry[];
+  dateKey: string;
+  onlineCount: number;
+}
+
 export interface RoomSnapshot {
   code: string;
   mode: PartyMode;
@@ -210,6 +258,19 @@ export type ClientMessage =
       type: 'return_to_lobby';
     }
   | {
+      type: 'hub_subscribe';
+    }
+  | {
+      type: 'hub_send_chat';
+      senderName: string;
+      characterId?: CharacterId;
+      text: string;
+    }
+  | {
+      type: 'hub_submit_scores';
+      entries: DailyLeaderboardEntry[];
+    }
+  | {
       type: 'leave_room';
     };
 
@@ -222,6 +283,10 @@ export type ServerMessage =
   | {
       type: 'room_state';
       room: RoomSnapshot;
+    }
+  | {
+      type: 'hub_state';
+      hub: HubSnapshot;
     }
   | {
       type: 'incoming_disruption';

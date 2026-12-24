@@ -1,0 +1,680 @@
+import type { DataConnection, Peer } from 'peerjs';
+import { getTodayDateKey, mergeDailyLeaderboard } from '../../shared/leaderboard';
+import type {
+  DailyLeaderboardEntry,
+  HubChatMessage,
+  HubSnapshot,
+  RoomDirectoryItem,
+  ServerMessage,
+} from '../../shared/protocol';
+import {
+  sanitizeCharacterId,
+  sanitizeChatText,
+  sanitizeName,
+  sanitizeRoomCode,
+} from '../../shared/sanitize';
+import type { CharacterId } from '../data/characters';
+
+const HUB_LEADER_PEER_ID = 'bsp-jw-v1-MAIN-HUB';
+const MAX_HUB_CHAT = 60;
+const HUB_CHAT_COOLDOWN_MS = 600;
+const STALE_ROOM_TTL_MS = 45_000;
+const STORAGE_LB_KEY = 'bible-study-fun-daily-lb-v1';
+
+const HUB_ICE_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+  ],
+};
+
+type HubWireMessage =
+  | { type: 'hub_hello'; entries?: DailyLeaderboardEntry[] }
+  | { type: 'hub_chat'; senderName: string; characterId?: CharacterId; text: string }
+  | { type: 'hub_submit_scores'; entries: DailyLeaderboardEntry[] }
+  | { type: 'hub_publish_room'; item: RoomDirectoryItem }
+  | { type: 'hub_remove_room'; code: string }
+  | { type: 'hub_state'; hub: HubSnapshot };
+
+export type HubStatus = 'connecting' | 'connected' | 'offline';
+
+function uid(prefix: string): string {
+  return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function loadLocalDailyLeaderboard(todayKey: string): DailyLeaderboardEntry[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_LB_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { dateKey?: string; entries?: unknown[] };
+    if (!parsed || parsed.dateKey !== todayKey || !Array.isArray(parsed.entries)) {
+      window.localStorage.removeItem(STORAGE_LB_KEY);
+      return [];
+    }
+    return mergeDailyLeaderboard([], parsed.entries, todayKey);
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalDailyLeaderboard(todayKey: string, entries: DailyLeaderboardEntry[]): void {
+  try {
+    window.localStorage.setItem(STORAGE_LB_KEY, JSON.stringify({ dateKey: todayKey, entries }));
+  } catch {
+    // ignore Safari private browsing / storage quota errors
+  }
+}
+
+/**
+ * 大廳中樞連線客戶端（負責「大廳主聊天室」與「即時各房間狀態看板」）：
+ * - 本機開發模式直接走 WebSocket (/ws)
+ * - GitHub Pages 靜態模式自動透過 PeerJS 無伺服器中樞推舉＋斷線自動接棒！
+ */
+export class MainHubClient {
+  private transport: 'ws' | 'p2p';
+  private ws: WebSocket | null = null;
+
+  private peer: Peer | null = null;
+  private p2pRole: 'idle' | 'leader' | 'member' = 'idle';
+  private memberConns = new Map<string, DataConnection>();
+  private leaderConn: DataConnection | null = null;
+  private memberChatLastAt = new Map<string, number>();
+
+  private leaderRooms = new Map<string, RoomDirectoryItem>();
+  private leaderChat: HubChatMessage[] = [];
+  private dateKey: string;
+  private leaderLeaderboard: DailyLeaderboardEntry[] = [];
+  private lastSnapshot: HubSnapshot;
+  private myHostedRoom: RoomDirectoryItem | null = null;
+
+  private sweepTimer: number | null = null;
+  private reconnectTimer: number | null = null;
+  private destroyed = false;
+
+  private onSnapshot: (hub: HubSnapshot) => void;
+  private onStatus: (status: HubStatus) => void;
+
+  constructor(onSnapshot: (hub: HubSnapshot) => void, onStatus: (status: HubStatus) => void) {
+    this.onSnapshot = onSnapshot;
+    this.onStatus = onStatus;
+    this.dateKey = getTodayDateKey();
+    this.leaderLeaderboard = loadLocalDailyLeaderboard(this.dateKey);
+    this.lastSnapshot = {
+      rooms: [],
+      chat: [],
+      leaderboard: this.leaderLeaderboard,
+      dateKey: this.dateKey,
+      onlineCount: 1,
+    };
+    const customWs = import.meta.env.VITE_WS_URL as string | undefined;
+    this.transport = import.meta.env.DEV || Boolean(customWs) ? 'ws' : 'p2p';
+  }
+
+  public connect(): void {
+    this.destroyed = false;
+    this.ensureFreshDate();
+    this.onSnapshot(this.lastSnapshot);
+    if (this.transport === 'ws') {
+      this.connectWs();
+    } else {
+      void this.connectP2pHub();
+    }
+  }
+
+  private ensureFreshDate(): boolean {
+    const today = getTodayDateKey();
+    if (today !== this.dateKey) {
+      this.dateKey = today;
+      this.leaderLeaderboard = [];
+      saveLocalDailyLeaderboard(today, []);
+      this.lastSnapshot = {
+        ...this.lastSnapshot,
+        dateKey: today,
+        leaderboard: [],
+      };
+      return true;
+    }
+    return false;
+  }
+
+  public submitScores(entries: DailyLeaderboardEntry[]): void {
+    if (!entries.length) return;
+    this.ensureFreshDate();
+    this.leaderLeaderboard = mergeDailyLeaderboard(
+      this.leaderLeaderboard,
+      entries,
+      this.dateKey,
+    );
+    saveLocalDailyLeaderboard(this.dateKey, this.leaderLeaderboard);
+    this.lastSnapshot = {
+      ...this.lastSnapshot,
+      dateKey: this.dateKey,
+      leaderboard: this.leaderLeaderboard.map((e) => ({ ...e })),
+    };
+    this.onSnapshot(this.lastSnapshot);
+
+    if (this.transport === 'ws') {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify({ type: 'hub_submit_scores', entries }));
+      }
+      return;
+    }
+
+    if (this.p2pRole === 'leader') {
+      this.broadcastLeaderHub();
+    } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
+      try {
+        this.leaderConn.send({
+          type: 'hub_submit_scores',
+          entries,
+        } satisfies HubWireMessage);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public disconnect(): void {
+    this.destroyed = true;
+    this.clearTimers();
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.cleanupP2p();
+    this.onStatus('offline');
+  }
+
+  public sendChat(senderName: string, text: string, characterId?: CharacterId): void {
+    const cleanText = sanitizeChatText(text);
+    if (!cleanText) return;
+    const cleanName = sanitizeName(senderName, '考查班訪客');
+
+    if (this.transport === 'ws') {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(
+          JSON.stringify({
+            type: 'hub_send_chat',
+            senderName: cleanName,
+            characterId,
+            text: cleanText,
+          }),
+        );
+      }
+      return;
+    }
+
+    if (this.p2pRole === 'leader') {
+      this.leaderHandleChat('self', cleanName, cleanText, characterId);
+    } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
+      try {
+        this.leaderConn.send({
+          type: 'hub_chat',
+          senderName: cleanName,
+          characterId,
+          text: cleanText,
+        } satisfies HubWireMessage);
+      } catch {
+        // ignore
+      }
+    } else {
+      // 尚未連上網路時先本機顯示，確保體驗不中斷
+      this.leaderHandleChat('self', cleanName, cleanText, characterId);
+    }
+  }
+
+  public publishRoom(item: RoomDirectoryItem): void {
+    if (item.code === 'SOLO') return;
+    this.myHostedRoom = { ...item, updatedAt: Date.now() };
+    if (this.transport === 'ws') return; // WS 伺服器本身已自動廣播
+
+    if (this.p2pRole === 'leader') {
+      this.leaderRooms.set(item.code, this.myHostedRoom);
+      this.broadcastLeaderHub();
+    } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
+      try {
+        this.leaderConn.send({
+          type: 'hub_publish_room',
+          item: this.myHostedRoom,
+        } satisfies HubWireMessage);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  public unpublishRoom(code: string): void {
+    if (this.myHostedRoom?.code === code) {
+      this.myHostedRoom = null;
+    }
+    if (this.transport === 'ws') return;
+
+    if (this.p2pRole === 'leader') {
+      this.leaderRooms.delete(code);
+      this.broadcastLeaderHub();
+    } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
+      try {
+        this.leaderConn.send({ type: 'hub_remove_room', code } satisfies HubWireMessage);
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  private clearTimers(): void {
+    if (this.sweepTimer !== null) {
+      window.clearInterval(this.sweepTimer);
+      this.sweepTimer = null;
+    }
+    if (this.reconnectTimer !== null) {
+      window.clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+
+  private connectWs(): void {
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+    this.onStatus('connecting');
+    const customWs = import.meta.env.VITE_WS_URL as string | undefined;
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = customWs || `${proto}//${window.location.host}/ws`;
+    const ws = new WebSocket(url);
+    this.ws = ws;
+
+    ws.onopen = () => {
+      this.onStatus('connected');
+      this.ensureFreshDate();
+      ws.send(JSON.stringify({ type: 'hub_subscribe' }));
+      if (this.leaderLeaderboard.length > 0) {
+        ws.send(
+          JSON.stringify({
+            type: 'hub_submit_scores',
+            entries: this.leaderLeaderboard.slice(0, 12),
+          }),
+        );
+      }
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(String(event.data)) as ServerMessage;
+        if (msg.type === 'hub_state') {
+          this.ensureFreshDate();
+          const mergedLb = mergeDailyLeaderboard(
+            this.leaderLeaderboard,
+            msg.hub.leaderboard ?? [],
+            this.dateKey,
+          );
+          this.leaderLeaderboard = mergedLb;
+          saveLocalDailyLeaderboard(this.dateKey, mergedLb);
+          const nextSnap: HubSnapshot = {
+            ...msg.hub,
+            dateKey: this.dateKey,
+            leaderboard: mergedLb,
+          };
+          this.lastSnapshot = nextSnap;
+          this.onSnapshot(nextSnap);
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    ws.onclose = () => {
+      if (this.ws === ws) {
+        this.ws = null;
+        if (!this.destroyed) {
+          this.onStatus('offline');
+          this.reconnectTimer = window.setTimeout(() => {
+            if (!this.destroyed) this.connectWs();
+          }, 2500);
+        }
+      }
+    };
+
+    ws.onerror = () => {
+      if (this.ws === ws) {
+        this.ws = null;
+        this.transport = 'p2p';
+        void this.connectP2pHub();
+      }
+    };
+  }
+
+  private cleanupP2p(): void {
+    for (const conn of this.memberConns.values()) {
+      try {
+        conn.close();
+      } catch {
+        // ignore
+      }
+    }
+    this.memberConns.clear();
+    this.memberChatLastAt.clear();
+    if (this.leaderConn) {
+      try {
+        this.leaderConn.close();
+      } catch {
+        // ignore
+      }
+      this.leaderConn = null;
+    }
+    if (this.peer) {
+      try {
+        this.peer.destroy();
+      } catch {
+        // ignore
+      }
+      this.peer = null;
+    }
+    this.p2pRole = 'idle';
+  }
+
+  private async connectP2pHub(): Promise<void> {
+    if (this.destroyed) return;
+    this.clearTimers();
+    this.cleanupP2p();
+    this.onStatus('connecting');
+
+    try {
+      const { Peer: PeerCtor } = await import('peerjs');
+      if (this.destroyed) return;
+
+      // 嘗試成為大廳中樞主控（若已有人擔任，會觸發 unavailable-id 並無縫轉為成員連線！）
+      const peer = new PeerCtor(HUB_LEADER_PEER_ID, {
+        debug: 0,
+        pingInterval: 5000,
+        config: HUB_ICE_CONFIG,
+      });
+      this.peer = peer;
+
+      peer.on('open', () => {
+        if (this.destroyed || this.peer !== peer) return;
+        this.p2pRole = 'leader';
+        this.onStatus('connected');
+
+        // 接棒時保留既有快取聊天與房間，避免斷層
+        if (this.leaderChat.length === 0 && this.lastSnapshot.chat.length > 0) {
+          this.leaderChat = [...this.lastSnapshot.chat];
+        }
+        const now = Date.now();
+        for (const r of this.lastSnapshot.rooms) {
+          if (now - r.updatedAt < STALE_ROOM_TTL_MS && !this.leaderRooms.has(r.code)) {
+            this.leaderRooms.set(r.code, r);
+          }
+        }
+        if (this.myHostedRoom) {
+          this.leaderRooms.set(this.myHostedRoom.code, { ...this.myHostedRoom, updatedAt: now });
+        }
+        this.broadcastLeaderHub();
+
+        // 定期清理已離線的幽靈房間，並於跨午夜 00:00 自動換日重置排行榜
+        this.sweepTimer = window.setInterval(() => {
+          const cutoff = Date.now() - STALE_ROOM_TTL_MS;
+          let changed = this.ensureFreshDate();
+          for (const [code, item] of this.leaderRooms.entries()) {
+            if (code === this.myHostedRoom?.code) continue;
+            if (item.updatedAt < cutoff) {
+              this.leaderRooms.delete(code);
+              changed = true;
+            }
+          }
+          if (changed) this.broadcastLeaderHub();
+        }, 10_000);
+      });
+
+      peer.on('connection', (conn) => {
+        const mid = uid('hm');
+        this.memberConns.set(mid, conn);
+
+        conn.on('open', () => {
+          this.broadcastLeaderHub();
+        });
+
+        conn.on('data', (raw) => {
+          if (!raw || typeof raw !== 'object') return;
+          const msg = raw as HubWireMessage;
+          if (msg.type === 'hub_hello') {
+            if (Array.isArray(msg.entries) && msg.entries.length > 0) {
+              this.ensureFreshDate();
+              this.leaderLeaderboard = mergeDailyLeaderboard(
+                this.leaderLeaderboard,
+                msg.entries.slice(0, 20),
+                this.dateKey,
+              );
+              saveLocalDailyLeaderboard(this.dateKey, this.leaderLeaderboard);
+            }
+            this.broadcastLeaderHub();
+          } else if (msg.type === 'hub_chat') {
+            this.leaderHandleChat(mid, msg.senderName, msg.text, msg.characterId);
+          } else if (msg.type === 'hub_submit_scores' && Array.isArray(msg.entries)) {
+            this.ensureFreshDate();
+            this.leaderLeaderboard = mergeDailyLeaderboard(
+              this.leaderLeaderboard,
+              msg.entries.slice(0, 12),
+              this.dateKey,
+            );
+            saveLocalDailyLeaderboard(this.dateKey, this.leaderLeaderboard);
+            this.broadcastLeaderHub();
+          } else if (msg.type === 'hub_publish_room' && msg.item) {
+            const validCode = sanitizeRoomCode(msg.item.code);
+            if (!validCode) return;
+            this.leaderRooms.set(validCode, {
+              ...msg.item,
+              code: validCode,
+              hostName: sanitizeName(msg.item.hostName, '房主'),
+              hostCharacterId: sanitizeCharacterId(msg.item.hostCharacterId, 'moses'),
+              updatedAt: Date.now(),
+            });
+            this.broadcastLeaderHub();
+          } else if (msg.type === 'hub_remove_room') {
+            const validCode = sanitizeRoomCode(msg.code);
+            if (validCode && this.leaderRooms.delete(validCode)) {
+              this.broadcastLeaderHub();
+            }
+          }
+        });
+
+        conn.on('close', () => {
+          this.memberConns.delete(mid);
+          this.memberChatLastAt.delete(mid);
+          this.broadcastLeaderHub();
+        });
+      });
+
+      peer.on('disconnected', () => {
+        if (this.peer === peer && !peer.destroyed && !this.destroyed) {
+          try {
+            peer.reconnect();
+          } catch {
+            // ignore
+          }
+        }
+      });
+
+      peer.on('error', (err) => {
+        if (this.destroyed || this.peer !== peer) return;
+        const errType = (err as { type?: string })?.type;
+        if (errType === 'unavailable-id') {
+          // 已有大廳主控在線 → 轉為成員直接連上主控！
+          void this.connectAsP2pMember();
+        } else {
+          this.onStatus('offline');
+          this.scheduleHubReconnect(2500);
+        }
+      });
+    } catch {
+      this.onStatus('offline');
+    }
+  }
+
+  private async connectAsP2pMember(): Promise<void> {
+    if (this.destroyed) return;
+    this.cleanupP2p();
+    this.p2pRole = 'member';
+    this.onStatus('connecting');
+
+    try {
+      const { Peer: PeerCtor } = await import('peerjs');
+      if (this.destroyed) return;
+
+      const peer = new PeerCtor(uid('bsphub'), {
+        debug: 0,
+        pingInterval: 5000,
+        config: HUB_ICE_CONFIG,
+      });
+      this.peer = peer;
+
+      const handshakeTimeout = window.setTimeout(() => {
+        if (!this.leaderConn?.open && !this.destroyed) {
+          this.scheduleHubReconnect(500);
+        }
+      }, 7000);
+
+      peer.on('open', () => {
+        if (this.destroyed || this.peer !== peer) return;
+        const conn = peer.connect(HUB_LEADER_PEER_ID, {
+          reliable: true,
+          serialization: 'json',
+        });
+        this.leaderConn = conn;
+
+        conn.on('open', () => {
+          window.clearTimeout(handshakeTimeout);
+          this.onStatus('connected');
+          this.ensureFreshDate();
+          try {
+            conn.send({
+              type: 'hub_hello',
+              entries: this.leaderLeaderboard.slice(0, 20),
+            } satisfies HubWireMessage);
+            if (this.myHostedRoom) {
+              conn.send({
+                type: 'hub_publish_room',
+                item: { ...this.myHostedRoom, updatedAt: Date.now() },
+              } satisfies HubWireMessage);
+            }
+          } catch {
+            // ignore
+          }
+        });
+
+        conn.on('data', (raw) => {
+          if (!raw || typeof raw !== 'object') return;
+          const msg = raw as HubWireMessage;
+          if (msg.type === 'hub_state' && msg.hub) {
+            this.ensureFreshDate();
+            const mergedLb = mergeDailyLeaderboard(
+              this.leaderLeaderboard,
+              msg.hub.leaderboard ?? [],
+              this.dateKey,
+            );
+            this.leaderLeaderboard = mergedLb;
+            saveLocalDailyLeaderboard(this.dateKey, mergedLb);
+            const nextSnap: HubSnapshot = {
+              ...msg.hub,
+              dateKey: this.dateKey,
+              leaderboard: mergedLb,
+            };
+            this.lastSnapshot = nextSnap;
+            this.onSnapshot(nextSnap);
+          }
+        });
+
+        conn.on('close', () => {
+          window.clearTimeout(handshakeTimeout);
+          if (!this.destroyed) {
+            // 主控離線，隨機微延遲後重新競選／接棒，保留聊天室與房間清單！
+            this.onStatus('connecting');
+            this.scheduleHubReconnect(350 + Math.floor(Math.random() * 850));
+          }
+        });
+
+        conn.on('error', () => {
+          window.clearTimeout(handshakeTimeout);
+          if (!this.destroyed) {
+            this.scheduleHubReconnect(900);
+          }
+        });
+      });
+
+      peer.on('error', () => {
+        window.clearTimeout(handshakeTimeout);
+        if (!this.destroyed) {
+          this.scheduleHubReconnect(1400);
+        }
+      });
+    } catch {
+      this.onStatus('offline');
+    }
+  }
+
+  private scheduleHubReconnect(delayMs: number): void {
+    if (this.destroyed) return;
+    if (this.reconnectTimer !== null) {
+      window.clearTimeout(this.reconnectTimer);
+    }
+    this.reconnectTimer = window.setTimeout(() => {
+      this.reconnectTimer = null;
+      if (!this.destroyed) {
+        void this.connectP2pHub();
+      }
+    }, delayMs);
+  }
+
+  private leaderHandleChat(
+    senderKey: string,
+    rawName: string,
+    rawText: string,
+    characterId?: CharacterId,
+  ): void {
+    const cleanText = sanitizeChatText(rawText);
+    if (!cleanText) return;
+    const now = Date.now();
+    const prev = this.memberChatLastAt.get(senderKey) ?? 0;
+    if (now - prev < HUB_CHAT_COOLDOWN_MS) return;
+    this.memberChatLastAt.set(senderKey, now);
+
+    const entry: HubChatMessage = {
+      id: uid('hchat'),
+      ts: now,
+      senderName: sanitizeName(rawName, '考查班訪客'),
+      characterId: characterId ? sanitizeCharacterId(characterId, 'moses') : undefined,
+      text: cleanText,
+    };
+    this.leaderChat = [...this.leaderChat, entry].slice(-MAX_HUB_CHAT);
+    this.broadcastLeaderHub();
+  }
+
+  private broadcastLeaderHub(): void {
+    this.ensureFreshDate();
+    const snapshot: HubSnapshot = {
+      rooms: Array.from(this.leaderRooms.values()).sort((a, b) => {
+        // 可加入的房間（等待中／剛結束）優先排在前面！
+        if (a.joinable !== b.joinable) return a.joinable ? -1 : 1;
+        return b.updatedAt - a.updatedAt;
+      }),
+      chat: this.leaderChat.map((m) => ({ ...m })),
+      leaderboard: this.leaderLeaderboard.map((e) => ({ ...e })),
+      dateKey: this.dateKey,
+      onlineCount: 1 + this.memberConns.size,
+    };
+    this.lastSnapshot = snapshot;
+    this.onSnapshot(snapshot);
+
+    const wire: HubWireMessage = { type: 'hub_state', hub: snapshot };
+    for (const conn of this.memberConns.values()) {
+      if (conn.open) {
+        try {
+          conn.send(wire);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }
+}

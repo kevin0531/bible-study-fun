@@ -225,10 +225,14 @@ export class PartyRoomCore {
     rawName: unknown,
     rawCharId: unknown,
   ): { ok: true } | { ok: false; message: string } {
-    if (this.phase !== 'lobby') {
+    const canJoinFinished =
+      this.phase === 'party_finished' ||
+      (this.mode === 'freeplay' && this.phase === 'minigame_results');
+
+    if (this.phase !== 'lobby' && !canJoinFinished) {
       return {
         ok: false,
-        message: '此考查班房間正在遊戲中，請稍候房主回到大廳後再加入！',
+        message: '此考查班房間正在遊戲進行中，等本局結束後即可立刻加入！',
       };
     }
 
@@ -247,7 +251,12 @@ export class PartyRoomCore {
 
     const guest = this.createPlayerState(playerId, name, charId, false, false);
     this.players.push(guest);
-    this.pushFeed(`👋 ${name} 扮演「${CHARACTERS_BY_ID[charId].name}」加入考查班房間！`, 'system');
+    this.pushFeed(
+      canJoinFinished
+        ? `👋 ${name} 扮演「${CHARACTERS_BY_ID[charId].name}」加入準備下一局！`
+        : `👋 ${name} 扮演「${CHARACTERS_BY_ID[charId].name}」加入考查班房間！`,
+      'system',
+    );
     this.callbacks.onSendTo(playerId, {
       type: 'welcome',
       playerId,
@@ -322,8 +331,12 @@ export class PartyRoomCore {
         if (msg.name !== undefined) {
           player.name = sanitizeName(msg.name, player.name);
         }
-        // 僅在大廳允許換角與重置開局護盾，防止對局中反覆切挪亞洗護盾
-        if (msg.characterId !== undefined && this.phase === 'lobby') {
+        // 僅在大廳或局末結算等待下一局時允許換角
+        const canEditChar =
+          this.phase === 'lobby' ||
+          this.phase === 'party_finished' ||
+          (this.mode === 'freeplay' && this.phase === 'minigame_results');
+        if (msg.characterId !== undefined && canEditChar) {
           player.characterId = sanitizeCharacterId(msg.characterId, player.characterId);
           player.shieldCharges = player.characterId === 'noah' ? 1 : 0;
         }

@@ -18,17 +18,22 @@ import {
 import {
   BOARD_ROUND_OPTIONS,
   BoardRoundCount,
+  HubSnapshot,
   MiniGameId,
   PartyMode,
   RoomSnapshot,
   ServerMessage,
 } from '../shared/protocol';
+import { buildLeaderboardEntriesFromRoom, getTodayDateKey } from '../shared/leaderboard';
+import { buildRoomDirectoryItem } from '../shared/roomDirectory';
 import { PartyBoardView } from './board/PartyBoardView';
 import { BibleCodexModal } from './components/BibleCodexModal';
 import { BugReportModal } from './components/BugReportModal';
 import { CharacterAvatar } from './components/CharacterAvatar';
 import { CharacterRosterModal } from './components/CharacterRosterModal';
+import { DailyLeaderboardCard } from './components/DailyLeaderboardCard';
 import { LobbyRoom } from './components/LobbyRoom';
+import { MainLobbyHub } from './components/MainLobbyHub';
 import { MatchSummaryModal } from './components/MatchSummaryModal';
 import { RoomChatPanel } from './components/RoomChatPanel';
 import {
@@ -43,6 +48,7 @@ import {
   UPCOMING_MINI_GAMES,
 } from './minigames/registry';
 import type { ActiveDisruption, MiniGameProgressPayload } from './minigames/types';
+import { HubStatus, MainHubClient } from './network/hubClient';
 import { ConnectionStatus, PartyTransportClient } from './network/multiplayerClient';
 import { partyAudio } from './utils/audio';
 import { LocalPlayerProfile, loadLocalProfile, saveLocalProfile } from './utils/storage';
@@ -60,6 +66,14 @@ export function App() {
   });
 
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('disconnected');
+  const [hubStatus, setHubStatus] = useState<HubStatus>('connecting');
+  const [hub, setHub] = useState<HubSnapshot>(() => ({
+    rooms: [],
+    chat: [],
+    leaderboard: [],
+    dateKey: getTodayDateKey(),
+    onlineCount: 1,
+  }));
   const [myPlayerId, setMyPlayerId] = useState('');
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
@@ -85,6 +99,83 @@ export function App() {
   });
 
   const clientRef = useRef<PartyTransportClient | null>(null);
+  const hubRef = useRef<MainHubClient | null>(null);
+  const publishedCodeRef = useRef<string | null>(null);
+  const lastSubmittedResultKeyRef = useRef<string>('');
+
+  // 啟動大廳主中樞（負責「大廳主聊天室」與「即時各房間狀態看板」）
+  useEffect(() => {
+    const hubClient = new MainHubClient(setHub, setHubStatus);
+    hubRef.current = hubClient;
+    hubClient.connect();
+
+    const handlePageExit = () => {
+      if (publishedCodeRef.current) {
+        hubClient.unpublishRoom(publishedCodeRef.current);
+        publishedCodeRef.current = null;
+      }
+      hubClient.disconnect();
+    };
+    window.addEventListener('beforeunload', handlePageExit);
+
+    return () => {
+      window.removeEventListener('beforeunload', handlePageExit);
+      handlePageExit();
+      hubRef.current = null;
+    };
+  }, []);
+
+  // 當本端擔任多人房主時，自動將房間即時狀態（等待中／遊戲中／剛結束）同步給大廳看板
+  useEffect(() => {
+    const hubClient = hubRef.current;
+    if (!hubClient) return;
+
+    const isHostingPublicRoom =
+      Boolean(room) && room!.code !== 'SOLO' && room!.hostId === myPlayerId;
+
+    if (!isHostingPublicRoom) {
+      if (publishedCodeRef.current) {
+        hubClient.unpublishRoom(publishedCodeRef.current);
+        publishedCodeRef.current = null;
+      }
+      return;
+    }
+
+    const activeRoom = room!;
+    const pushRoomStatus = () => {
+      hubClient.publishRoom(buildRoomDirectoryItem(activeRoom));
+    };
+    publishedCodeRef.current = activeRoom.code;
+    pushRoomStatus();
+
+    const hb = window.setInterval(pushRoomStatus, 15_000);
+    return () => window.clearInterval(hb);
+  }, [room, myPlayerId]);
+
+  // 每次小遊戲結算或大富翁終局時，自動將真人玩家成績登錄「每日高分排行榜 Top 10」
+  useEffect(() => {
+    if (!room || room.phase === 'lobby') {
+      lastSubmittedResultKeyRef.current = '';
+      return;
+    }
+    if (room.phase !== 'minigame_results' && room.phase !== 'party_finished') return;
+
+    const matchKey =
+      room.phase === 'minigame_results'
+        ? `${room.code}:mg:${room.activeMiniGame?.gameId ?? ''}:${room.activeMiniGame?.seed ?? 0}`
+        : `${room.code}:board:${room.board.currentRound}:${room.players
+            .filter((p) => !p.isBot)
+            .map((p) => `${p.id}:${p.totalMiniGameScore}:${p.stars}:${p.dust}`)
+            .join('|')}`;
+
+    if (matchKey === lastSubmittedResultKeyRef.current) return;
+    lastSubmittedResultKeyRef.current = matchKey;
+
+    const entries = buildLeaderboardEntriesFromRoom(room, getTodayDateKey());
+    if (entries.length > 0) {
+      hubRef.current?.submitScores(entries);
+    }
+  }, [room]);
 
   useEffect(() => {
     partyAudio.setMuted(profile.soundMuted);
@@ -146,6 +237,13 @@ export function App() {
 
   const handleSendChat = useCallback((text: string) => {
     clientRef.current?.send({ type: 'send_chat', text });
+  }, []);
+
+  const handleSendHubChat = useCallback((senderName: string, text: string) => {
+    hubRef.current?.sendChat(senderName, text);
+    if (senderName && senderName !== '考查班訪客') {
+      setProfile((p) => ({ ...p, name: senderName.slice(0, 14) }));
+    }
   }, []);
 
   useEffect(() => {
@@ -285,6 +383,10 @@ export function App() {
   };
 
   const handleLeaveToHome = () => {
+    if (publishedCodeRef.current) {
+      hubRef.current?.unpublishRoom(publishedCodeRef.current);
+      publishedCodeRef.current = null;
+    }
     clientRef.current?.send({ type: 'leave_room' });
     clientRef.current?.disconnect();
     setRoom(null);
@@ -471,6 +573,35 @@ export function App() {
             </div>
           </section>
 
+          {/* 大廳主聊天室 ＋ 即時各房間遊戲狀態看板（等待中／進行中／結束可立即選角加入） */}
+          <MainLobbyHub
+            hub={hub}
+            hubStatus={hubStatus}
+            defaultSenderName={profile.name}
+            joinCodeInput={joinCodeInput}
+            onJoinCodeInputChange={setJoinCodeInput}
+            onJoinCodeSubmit={openJoinRoomWizard}
+            onJoinRoomFromDirectory={(code, isFinishedRound) => {
+              partyAudio.unlock();
+              partyAudio.playTap();
+              setSetupIntent({
+                action: 'join',
+                roomCode: code,
+                headingLabel: isFinishedRound
+                  ? `加入剛結束的房間 ${code}（準備下一局）`
+                  : `加入考查班房間 ${code}`,
+              });
+            }}
+            onSendHubChat={handleSendHubChat}
+          />
+
+          {/* 每日高分排行榜 Top 10（每日 00:00 自動重置，單人與多人完賽皆自動計分） */}
+          <DailyLeaderboardCard
+            entries={hub.leaderboard}
+            dateKey={hub.dateKey}
+            myPlayerName={profile.name}
+          />
+
           {/* 精選聖經小遊戲書架 */}
           <section className="shelf-section" aria-label="精選聖經小遊戲">
             <div className="shelf-head">
@@ -528,32 +659,6 @@ export function App() {
                 ))}
               </div>
             </div>
-          </section>
-
-          {/* 快速輸入 4 碼加入房間 */}
-          <section className="party-card join-bar-card">
-            <form className="join-form" onSubmit={openJoinRoomWizard}>
-              <div className="join-info">
-                <strong>🔗 已經有房間代碼？</strong>
-                <span>
-                  手機掃碼或輸入 4 碼房號，iOS 與 Android 都能立刻加入
-                </span>
-              </div>
-              <div className="join-controls">
-                <input
-                  type="text"
-                  className="code-input"
-                  value={joinCodeInput}
-                  maxLength={6}
-                  placeholder="輸入 4 碼"
-                  aria-label="4 碼房間代碼"
-                  onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                />
-                <button type="submit" className="party-btn btn-amber">
-                  加入房間
-                </button>
-              </div>
-            </form>
           </section>
 
           {/* 精讀本聖經資料來源、問題回報與低調署名 */}

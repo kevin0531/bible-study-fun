@@ -2778,3 +2778,499 @@
 .chat-send-btn {
   flex-shrink: 0;
 }
+
+/* Main Lobby Hub: Live Room Directory + Global Lobby Chat */
+.main-hub-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.hub-rooms-card,
+.hub-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hub-head-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hub-head-title h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.16rem;
+}
+
+.hub-rooms-empty {
+  padding: 20px 14px;
+  border-radius: 16px;
+  border: 2px dashed rgba(22, 50, 79, 0.25);
+  background: #fbf6e9;
+  text-align: center;
+}
+
+.hub-rooms-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.94rem;
+}
+
+.hub-rooms-empty p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.room-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.room-dir-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fffdf7;
+}
+
+.room-dir-item.status-finished {
+  background: #fff8df;
+  border-color: var(--star-amber-dark);
+}
+
+.room-dir-item.status-waiting {
+  background: #f0fdf6;
+}
+
+.room-dir-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.room-dir-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.room-dir-code {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: var(--ink-primary);
+  color: #ffe082;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.room-dir-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.room-dir-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.room-status-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pill-status-waiting {
+  background: #dcfce7;
+  color: #115e3b;
+}
+
+.pill-status-finished {
+  background: #fef0c7;
+  color: #8c5300;
+}
+
+.pill-status-playing {
+  background: #e0f2fe;
+  color: #0e588a;
+}
+
+.room-dir-action {
+  flex-shrink: 0;
+}
+
+.room-dir-busy-pill {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #f2e8cf;
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.hub-code-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(22, 50, 79, 0.16);
+}
+
+.hub-code-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.code-input-sm {
+  width: 112px;
+  min-height: 40px;
+  font-size: 0.96rem;
+}
+
+.hub-chat-box {
+  height: 215px;
+}
+
+.hub-guest-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-primary);
+  background: #fff3cc;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.hub-chat-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hub-name-mini {
+  width: 96px;
+  min-width: 82px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 860px) {
+  .main-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .room-dir-item {
+    flex-wrap: wrap;
+  }
+
+  .room-dir-action {
+    width: 100%;
+  }
+
+  .room-dir-cta {
+    width: 100%;
+  }
+
+  .hub-chat-form {
+    flex-wrap: wrap;
+  }
+
+  .hub-name-mini {
+    width: 100%;
+  }
+}
+
+.next-round-joiners-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #edfdf5;
+  border: 2.5px solid #2bb673;
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.next-round-joiners-bar strong {
+  font-size: 0.92rem;
+  color: #0f6e42;
+}
+
+.joiner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.joiner-chips .mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lb-recorded-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff4d1;
+  border: 2px solid #e09f24;
+  color: #7c4900;
+  font-size: 0.86rem;
+  font-weight: 800;
+  align-self: center;
+}
+
+/* =========================================================
+   每日高分排行榜 Top 10
+   ========================================================= */
+.daily-lb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff7e2 100%);
+}
+
+.daily-lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.daily-lb-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.daily-lb-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink-primary);
+  background: var(--amber-gold);
+  color: var(--ink-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 var(--ink-primary);
+}
+
+.daily-lb-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-lb-title-row h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.daily-lb-sub {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.daily-lb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.daily-lb-empty {
+  padding: 20px 16px;
+  border-radius: 16px;
+  border: 2px dashed rgba(22, 50, 79, 0.24);
+  background: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.daily-lb-empty strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-bottom: 4px;
+}
+
+.daily-lb-empty p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.daily-lb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.daily-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #ffffff;
+  transition: transform 0.14s ease;
+}
+
+.daily-lb-row.rank-1 {
+  background: linear-gradient(135deg, #fff6cf 0%, #ffe699 100%);
+  box-shadow: 0 3px 0 #c98600;
+}
+
+.daily-lb-row.rank-2 {
+  background: linear-gradient(135deg, #f4f7fb 0%, #e4ecf5 100%);
+}
+
+.daily-lb-row.rank-3 {
+  background: linear-gradient(135deg, #fff0e4 0%, #fde0c8 100%);
+}
+
+.daily-lb-row.is-me {
+  outline: 3px solid #2bb673;
+  outline-offset: -1px;
+}
+
+.daily-lb-rank {
+  min-width: 34px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+.daily-lb-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.daily-lb-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.daily-lb-name-line strong {
+  font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.daily-lb-char-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  background: rgba(22, 50, 79, 0.08);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.daily-lb-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.daily-lb-source-pill {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.daily-lb-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: var(--ink-primary);
+  color: #ffd866;
+  flex-shrink: 0;
+}
+
+.daily-lb-score svg {
+  align-self: center;
+  color: #ff9f43;
+}
+
+.daily-lb-score strong {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  letter-spacing: 0.02em;
+}
+
+.daily-lb-score span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff4cc;
+}
+
+@media (max-width: 760px) {
+  .daily-lb-list {
+    grid-template-columns: 1fr;
+  }
+}

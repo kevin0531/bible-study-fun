@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PartyRoomCore } from '../../../shared/partyEngine.ts';
 import type { ServerMessage } from '../../../shared/protocol.ts';
+import { buildRoomDirectoryItem } from '../../../shared/roomDirectory.ts';
 import { CHARACTER_IDS } from '../../data/characters.ts';
 import { BOARD_TILE_COUNT, STAR_COST_DUST } from '../boardData.ts';
 import {
@@ -190,6 +191,41 @@ describe('boardEngine', () => {
     expect(chat[0].text).toBe('大家好！準備開始囉');
     expect(chat[1].playerName).toBe('美玲');
     expect(chat[1].text).toBe('我準備好了！');
+
+    core.dispose();
+  });
+
+  it('publishes live room status (waiting -> playing -> finished) and allows joining finished freeplay rooms', () => {
+    const core = new PartyRoomCore(
+      'LIVE',
+      { id: 'host', name: '小凱', characterId: 'david' },
+      { mode: 'freeplay', selectedGameId: 'bible-memory-flip' },
+      { onBroadcast: () => {}, onSendTo: () => {} },
+    );
+
+    const waitingItem = buildRoomDirectoryItem(core.getSnapshot());
+    expect(waitingItem.status).toBe('waiting');
+    expect(waitingItem.joinable).toBe(true);
+
+    core.handleAction('host', { type: 'start_party' });
+    const playingItem = buildRoomDirectoryItem(core.getSnapshot());
+    expect(playingItem.status).toBe('playing');
+    expect(playingItem.joinable).toBe(false);
+
+    // 房主完成本局小遊戲 → 進入結算（finished）→ 大廳應顯示可選角加入下一局！
+    core.handleAction('host', {
+      type: 'minigame_progress',
+      score: 400,
+      progress: 100,
+      finished: true,
+    });
+    const finishedItem = buildRoomDirectoryItem(core.getSnapshot());
+    expect(finishedItem.status).toBe('finished');
+    expect(finishedItem.joinable).toBe(true);
+
+    // 新玩家此時從大廳點「選角加入下一局」應可成功進入該房間！
+    expect(core.addGuest('newcomer', '美玲', 'ruth')).toEqual({ ok: true });
+    expect(core.getSnapshot().players).toHaveLength(2);
 
     core.dispose();
   });

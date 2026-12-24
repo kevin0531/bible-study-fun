@@ -1,13 +1,32 @@
 import type http from 'node:http';
 import os from 'node:os';
 import { WebSocketServer, WebSocket } from 'ws';
+import {
+  buildLeaderboardEntriesFromRoom,
+  getTodayDateKey,
+  mergeDailyLeaderboard,
+} from '../shared/leaderboard.ts';
 import { PartyRoomCore } from '../shared/partyEngine.ts';
-import type { ClientMessage, ServerMessage } from '../shared/protocol.ts';
-import { sanitizeRoomCode } from '../shared/sanitize.ts';
+import type {
+  ClientMessage,
+  DailyLeaderboardEntry,
+  HubChatMessage,
+  HubSnapshot,
+  ServerMessage,
+} from '../shared/protocol.ts';
+import { buildRoomDirectoryItem } from '../shared/roomDirectory.ts';
+import {
+  sanitizeCharacterId,
+  sanitizeChatText,
+  sanitizeName,
+  sanitizeRoomCode,
+} from '../shared/sanitize.ts';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_ROOMS = 120;
 const MAX_MSGS_PER_SECOND = 35;
+const HUB_CHAT_COOLDOWN_MS = 600;
+const MAX_HUB_CHAT = 60;
 
 function generateRoomCode(existing: Set<string>): string {
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -51,12 +70,53 @@ interface RateBucket {
 export function attachPartyMultiplayer(httpServer: http.Server) {
   const rooms = new Map<string, RoomSlot>();
   const socketToSession = new Map<WebSocket, { roomCode: string; playerId: string }>();
+  const hubSubscribers = new Set<WebSocket>();
   const socketRates = new WeakMap<WebSocket, RateBucket>();
+  const hubChatLastAt = new WeakMap<WebSocket, number>();
+  let hubChat: HubChatMessage[] = [];
+  let hubDateKey = getTodayDateKey();
+  let hubLeaderboard: DailyLeaderboardEntry[] = [];
+
+  function ensureFreshDate(): string {
+    const today = getTodayDateKey();
+    if (today !== hubDateKey) {
+      hubDateKey = today;
+      hubLeaderboard = [];
+    }
+    return today;
+  }
+
+  function recordHubScores(entries: unknown[]): void {
+    const today = ensureFreshDate();
+    if (!Array.isArray(entries) || entries.length === 0) return;
+    hubLeaderboard = mergeDailyLeaderboard(hubLeaderboard, entries, today);
+  }
 
   const wss = new WebSocketServer({
     noServer: true,
     maxPayload: 16384,
   });
+
+  function buildHubSnapshot(): HubSnapshot {
+    const today = ensureFreshDate();
+    const list = Array.from(rooms.values())
+      .map((slot) => buildRoomDirectoryItem(slot.core.getSnapshot()))
+      .filter((item) => item.code !== 'SOLO');
+    return {
+      rooms: list,
+      chat: hubChat.map((m) => ({ ...m })),
+      leaderboard: hubLeaderboard.map((e) => ({ ...e })),
+      dateKey: today,
+      onlineCount: Math.max(1, wss.clients.size),
+    };
+  }
+
+  function broadcastHubState(): void {
+    const msg: ServerMessage = { type: 'hub_state', hub: buildHubSnapshot() };
+    for (const sock of hubSubscribers) {
+      safeSend(sock, msg);
+    }
+  }
 
   httpServer.on('upgrade', (req, socket, head) => {
     const pathname = (req.url || '').split('?')[0];
@@ -99,6 +159,7 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
       slot.core.dispose();
       rooms.delete(session.roomCode);
     }
+    broadcastHubState();
   }
 
   wss.on('connection', (ws) => {
@@ -114,6 +175,38 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
       if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
 
       try {
+        if (msg.type === 'hub_subscribe') {
+          hubSubscribers.add(ws);
+          broadcastHubState();
+          return;
+        }
+
+        if (msg.type === 'hub_send_chat') {
+          const text = sanitizeChatText(msg.text);
+          if (!text) return;
+          const now = Date.now();
+          if (now - (hubChatLastAt.get(ws) ?? 0) < HUB_CHAT_COOLDOWN_MS) return;
+          hubChatLastAt.set(ws, now);
+          const entry: HubChatMessage = {
+            id: `hchat_${Math.random().toString(36).slice(2, 9)}`,
+            ts: now,
+            senderName: sanitizeName(msg.senderName, '考查班訪客'),
+            characterId: msg.characterId ? sanitizeCharacterId(msg.characterId, 'moses') : undefined,
+            text,
+          };
+          hubChat = [...hubChat, entry].slice(-MAX_HUB_CHAT);
+          broadcastHubState();
+          return;
+        }
+
+        if (msg.type === 'hub_submit_scores') {
+          if (Array.isArray(msg.entries) && msg.entries.length > 0) {
+            recordHubScores(msg.entries.slice(0, 12));
+            broadcastHubState();
+          }
+          return;
+        }
+
         if (msg.type === 'create_room') {
           if (rooms.size >= MAX_ROOMS && !socketToSession.has(ws)) {
             safeSend(ws, {
@@ -142,6 +235,19 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
                 for (const sock of sockets.values()) {
                   safeSend(sock, serverMsg);
                 }
+                if (serverMsg.type === 'room_state') {
+                  if (
+                    serverMsg.room.phase === 'minigame_results' ||
+                    serverMsg.room.phase === 'party_finished'
+                  ) {
+                    const today = ensureFreshDate();
+                    const fresh = buildLeaderboardEntriesFromRoom(serverMsg.room, today);
+                    if (fresh.length > 0) {
+                      recordHubScores(fresh);
+                    }
+                  }
+                  broadcastHubState();
+                }
               },
               onSendTo: (targetId, serverMsg) => {
                 safeSend(sockets.get(targetId), serverMsg);
@@ -152,6 +258,7 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
           rooms.set(code, { core, sockets });
           socketToSession.set(ws, { roomCode: code, playerId });
           safeSend(ws, { type: 'welcome', playerId, room: core.getSnapshot() });
+          broadcastHubState();
           return;
         }
 
@@ -197,7 +304,9 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
     });
 
     ws.on('close', () => {
+      hubSubscribers.delete(ws);
       detachSocket(ws);
+      broadcastHubState();
     });
   });
 

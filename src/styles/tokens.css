@@ -1,0 +1,76 @@
+/* 《經卷星光考查班》陽光地中海彩繪桌遊視覺系統 Token */
+:root {
+  --bg-linen: #fbf6e9;
+  --bg-linen-deep: #f2e8cf;
+  --surface-card: #fffdf7;
+  --ink-primary: #16324f;
+  --ink-secondary: #3b5570;
+  --ink-muted: #5c7590;
+
+  --olive-green: #1e9e6b;
+  --olive-green-dark: #14744d;
+  --star-amber: #f5a623;
+  --star-amber-dark: #c47e0e;
+  --coral-accent: #e85d4a;
+  --coral-dark: #b93d2d;
+  --redsea-teal: #1d9bf0;
+  --redsea-dark: #106db0;
+
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --border-ink: 3px solid var(--ink-primary);
+  --shadow-toy: 0 5px 0 var(--ink-primary);
+  --shadow-toy-sm: 0 3px 0 var(--ink-primary);
+
+  --font-display: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'PingFang TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-body: 'PingFang TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-linen);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(245, 166, 35, 0.14) 0, transparent 34%),
+    radial-gradient(circle at 88% 18%, rgba(29, 155, 240, 0.12) 0, transparent 36%),
+    radial-gradient(circle at 50% 96%, rgba(30, 158, 107, 0.12) 0, transparent 42%);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  text-autospace: normal;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--redsea-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--star-amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

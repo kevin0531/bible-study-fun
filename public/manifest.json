@@ -1,0 +1,18 @@
+{
+  "name": "聖經考查趣",
+  "short_name": "聖經考查趣",
+  "description": "全年齡零暴力聖經互動單人／多人考查班小遊戲平台，掃 QR Code 即玩",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF6E9",
+  "theme_color": "#FBF6E9",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

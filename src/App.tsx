@@ -311,7 +311,7 @@ export function App() {
                 onClick={() => setShowRoster(true)}
                 aria-label="開啟 10 位聖經人物選角面板"
               >
-                <CharacterAvatar characterId={myChar.id} size={86} />
+                <CharacterAvatar characterId={myChar.id} size={82} />
                 <span className="swap-pill">換角</span>
               </button>
 
@@ -327,26 +327,15 @@ export function App() {
                 <p className="hero-skill-line">
                   ⚡ {myChar.skill.shortDesc} ｜ 🎲 特色骰：{myChar.customDiceName}
                 </p>
-
-                <div className="hero-input-row">
-                  <input
-                    type="text"
-                    className="name-input"
-                    value={profile.name}
-                    maxLength={14}
-                    aria-label="玩家暱稱"
-                    placeholder="輸入你的考查班暱稱"
-                    onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
-                  />
-                  <button
-                    type="button"
-                    className="party-btn btn-amber btn-sm"
-                    onClick={() => setShowRoster(true)}
-                  >
-                    <Sparkles size={16} /> 選擇 10 位聖經角色
-                  </button>
-                </div>
               </div>
+
+              <button
+                type="button"
+                className="party-btn btn-amber hero-roster-cta"
+                onClick={() => setShowRoster(true)}
+              >
+                <Sparkles size={16} /> 選擇 10 位聖經角色
+              </button>
             </div>
           </section>
 

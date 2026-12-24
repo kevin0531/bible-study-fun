@@ -306,11 +306,8 @@
   font-weight: 600;
 }
 
-.hero-input-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
+.hero-roster-cta {
+  flex-shrink: 0;
 }
 
 .name-input,
@@ -2059,9 +2056,12 @@
     text-align: center;
   }
 
-  .hero-char-headline,
-  .hero-input-row {
+  .hero-char-headline {
     justify-content: center;
+  }
+
+  .hero-roster-cta {
+    width: 100%;
   }
 
   .roster-picker-grid {

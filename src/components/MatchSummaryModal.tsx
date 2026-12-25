@@ -1,6 +1,14 @@
 import React from 'react';
 import { BookOpen, ExternalLink, Home, Play, RotateCcw, Trophy } from 'lucide-react';
 import type { MiniGameId, RoomSnapshot } from '../../shared/protocol';
+import {
+  MATCH_FORMAT_META,
+  TEAM_META,
+  computeBoardTeamStanding,
+  computeMiniGameTeamStanding,
+  isTeamFormat,
+  resolvePlayerTeam,
+} from '../../shared/teamUtils';
 import { STUDY_BIBLE_INDEX_URL } from '../data/bibleBooks';
 import { CHARACTERS_BY_ID } from '../data/characters';
 import { MINI_GAME_REGISTRY, MINI_GAMES_BY_ID } from '../minigames/registry';
@@ -25,6 +33,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
 }) => {
   const isHost = room.hostId === myPlayerId;
   const isFinal = room.phase === 'party_finished';
+  const teamMode = isTeamFormat(room.matchFormat);
   const activeGameDef = room.activeMiniGame
     ? MINI_GAMES_BY_ID[room.activeMiniGame.gameId]
     : MINI_GAMES_BY_ID[room.selectedGameId];
@@ -32,6 +41,11 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
   const finalStandings = [...room.players].sort(
     (a, b) => b.stars - a.stars || b.dust - a.dust || b.totalMiniGameScore - a.totalMiniGameScore,
   );
+  const boardTeamStanding = teamMode && isFinal ? computeBoardTeamStanding(room.players) : null;
+  const miniTeamStanding =
+    teamMode && !isFinal
+      ? computeMiniGameTeamStanding(room.players, room.activeMiniGame?.rankings)
+      : null;
 
   const medals = ['🥇', '🥈', '🥉'];
   const rankedIds = new Set((room.activeMiniGame?.rankings ?? []).map((r) => r.playerId));
@@ -53,11 +67,81 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
       <section className="party-card summary-hero-card">
         <span className="mini-chip chip-gold">
           {isFinal
-            ? '👑 聖光旅途考查班終局頒獎典禮'
-            : `${activeGameDef.icon} ${activeGameDef.title} 結算`}
+            ? teamMode
+              ? `👑 ${MATCH_FORMAT_META[room.matchFormat].label} 終局頒獎典禮`
+              : '👑 聖光旅途考查班終局頒獎典禮'
+            : teamMode
+              ? `🚩 ${MATCH_FORMAT_META[room.matchFormat].shortLabel}・${activeGameDef.icon} ${activeGameDef.title} 結算`
+              : `${activeGameDef.icon} ${activeGameDef.title} 結算`}
         </span>
 
-        {isFinal && finalStandings[0] ? (
+        {teamMode && isFinal && boardTeamStanding ? (
+          <div className="team-result-banner">
+            <h2>
+              {boardTeamStanding.winner === 'tie'
+                ? '🤝 藍隊與金隊平分秋色！'
+                : `🏆 團隊總冠軍：${TEAM_META[boardTeamStanding.winner].badge} ${TEAM_META[boardTeamStanding.winner].name}！`}
+            </h2>
+            <div className="team-result-cards">
+              {(['blue', 'gold'] as const).map((tid) => {
+                const side = boardTeamStanding[tid];
+                const meta = TEAM_META[tid];
+                const isWinner = boardTeamStanding.winner === tid;
+                return (
+                  <div
+                    key={tid}
+                    className={`team-result-card trc-${tid} ${isWinner ? 'is-winner' : ''}`}
+                  >
+                    <div className="trc-head">
+                      <strong>
+                        {meta.badge} {meta.name}
+                      </strong>
+                      {isWinner && <span className="mini-chip chip-gold">👑 優勝</span>}
+                    </div>
+                    <div className="trc-score-big">
+                      ⭐ {side.totalStars} 顆星 ・ ✨ {side.totalDust}
+                    </div>
+                    <span className="trc-mvp">
+                      小遊戲總分 {side.totalMiniGameScore} ・ 隊內 MVP：{side.mvpName || '—'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : teamMode && !isFinal && miniTeamStanding ? (
+          <div className="team-result-banner">
+            <h2>
+              {miniTeamStanding.winner === 'tie'
+                ? '🤝 本場藍隊與金隊打成平手！'
+                : `🏆 ${TEAM_META[miniTeamStanding.winner].badge} ${TEAM_META[miniTeamStanding.winner].name} 勝出！`}
+            </h2>
+            <div className="team-result-cards">
+              {(['blue', 'gold'] as const).map((tid) => {
+                const side = miniTeamStanding[tid];
+                const meta = TEAM_META[tid];
+                const isWinner = miniTeamStanding.winner === tid;
+                return (
+                  <div
+                    key={tid}
+                    className={`team-result-card trc-${tid} ${isWinner ? 'is-winner' : ''}`}
+                  >
+                    <div className="trc-head">
+                      <strong>
+                        {meta.badge} {meta.name}
+                      </strong>
+                      {isWinner && <span className="mini-chip chip-gold">+3 ✨ 全隊加碼</span>}
+                    </div>
+                    <div className="trc-score-big">{side.totalScore} 分</div>
+                    <span className="trc-mvp">
+                      隊內 MVP：{side.mvpName || '—'}（{side.mvpScore} 分）
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : isFinal && finalStandings[0] ? (
           <div className="champion-banner">
             <CharacterAvatar characterId={finalStandings[0].characterId} size={88} />
             <div>
@@ -100,43 +184,60 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
         {/* 排行列表 */}
         <div className="rankings-list">
           {isFinal
-            ? finalStandings.map((p, idx) => (
-                <div
-                  key={p.id}
-                  className={`ranking-row ${p.id === myPlayerId ? 'is-me' : ''}`}
-                >
-                  <span className="rank-medal">{medals[idx] ?? `#${idx + 1}`}</span>
-                  <CharacterAvatar characterId={p.characterId} size={44} />
-                  <div className="rank-meta">
-                    <strong>
-                      {p.name}（{CHARACTERS_BY_ID[p.characterId].name}）
-                    </strong>
-                    <span>小遊戲總分 {p.totalMiniGameScore} 分</span>
+            ? finalStandings.map((p, idx) => {
+                const pTeam = resolvePlayerTeam(p, idx);
+                return (
+                  <div
+                    key={p.id}
+                    className={`ranking-row ${p.id === myPlayerId ? 'is-me' : ''}`}
+                  >
+                    <span className="rank-medal">{medals[idx] ?? `#${idx + 1}`}</span>
+                    <CharacterAvatar characterId={p.characterId} size={44} />
+                    <div className="rank-meta">
+                      <strong>
+                        {teamMode && (
+                          <span className={`team-inline-chip team-chip-${pTeam}`}>
+                            {TEAM_META[pTeam].shortName}
+                          </span>
+                        )}{' '}
+                        {p.name}（{CHARACTERS_BY_ID[p.characterId].name}）
+                      </strong>
+                      <span>小遊戲總分 {p.totalMiniGameScore} 分</span>
+                    </div>
+                    <div className="rank-rewards">
+                      <strong>⭐ {p.stars}</strong>
+                      <span>✨ {p.dust}</span>
+                    </div>
                   </div>
-                  <div className="rank-rewards">
-                    <strong>⭐ {p.stars}</strong>
-                    <span>✨ {p.dust}</span>
+                );
+              })
+            : (room.activeMiniGame?.rankings ?? []).map((r, idx) => {
+                const matchedPl = room.players.find((p) => p.id === r.playerId);
+                const rTeam = r.team ?? (matchedPl ? resolvePlayerTeam(matchedPl, idx) : 'blue');
+                return (
+                  <div
+                    key={r.playerId}
+                    className={`ranking-row ${r.playerId === myPlayerId ? 'is-me' : ''}`}
+                  >
+                    <span className="rank-medal">{medals[idx] ?? `#${r.rank}`}</span>
+                    <CharacterAvatar characterId={r.characterId} size={44} />
+                    <div className="rank-meta">
+                      <strong>
+                        {teamMode && (
+                          <span className={`team-inline-chip team-chip-${rTeam}`}>
+                            {TEAM_META[rTeam].shortName}
+                          </span>
+                        )}{' '}
+                        {r.name}（{CHARACTERS_BY_ID[r.characterId].name}）
+                      </strong>
+                      <span>本場得分 {r.score} 分</span>
+                    </div>
+                    <div className="rank-rewards">
+                      <strong>+{r.dustEarned} ✨</strong>
+                    </div>
                   </div>
-                </div>
-              ))
-            : (room.activeMiniGame?.rankings ?? []).map((r, idx) => (
-                <div
-                  key={r.playerId}
-                  className={`ranking-row ${r.playerId === myPlayerId ? 'is-me' : ''}`}
-                >
-                  <span className="rank-medal">{medals[idx] ?? `#${r.rank}`}</span>
-                  <CharacterAvatar characterId={r.characterId} size={44} />
-                  <div className="rank-meta">
-                    <strong>
-                      {r.name}（{CHARACTERS_BY_ID[r.characterId].name}）
-                    </strong>
-                    <span>本場得分 {r.score} 分</span>
-                  </div>
-                  <div className="rank-rewards">
-                    <strong>+{r.dustEarned} ✨</strong>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
         </div>
 
         {/* 本局結束後新選角加入準備下一局的夥伴提示 */}

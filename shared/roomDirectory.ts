@@ -4,6 +4,7 @@ import type {
   RoomDirectoryItem,
   RoomSnapshot,
 } from './protocol.ts';
+import { MATCH_FORMAT_META, isTeamFormat } from './teamUtils.ts';
 
 const GAME_SHORT_LABEL: Record<MiniGameId, string> = {
   'trait-link-match': '特徵連連看',
@@ -32,12 +33,16 @@ export function buildRoomDirectoryItem(room: RoomSnapshot): RoomDirectoryItem {
   let statusLabel = '等待加入中';
   let joinable = true;
 
+  const teamPrefix = isTeamFormat(room.matchFormat)
+    ? `${MATCH_FORMAT_META[room.matchFormat].shortLabel}・`
+    : '';
+
   if (room.phase === 'lobby') {
     status = 'waiting';
     statusLabel =
       room.mode === 'board'
-        ? `等待開桌・大富翁（${room.board.maxRounds} 回合）`
-        : `等待開始・${gameName}`;
+        ? `等待開桌・${teamPrefix}大富翁（${room.board.maxRounds} 回合）`
+        : `等待開始・${teamPrefix}${gameName}`;
     joinable = true;
   } else if (
     room.phase === 'party_finished' ||
@@ -50,8 +55,8 @@ export function buildRoomDirectoryItem(room: RoomSnapshot): RoomDirectoryItem {
     status = 'playing';
     statusLabel =
       room.mode === 'board'
-        ? `遊戲中・大富翁第 ${room.board.currentRound}/${room.board.maxRounds} 回合`
-        : `遊戲進行中・${gameName}`;
+        ? `遊戲中・${teamPrefix}大富翁第 ${room.board.currentRound}/${room.board.maxRounds} 回合`
+        : `遊戲進行中・${teamPrefix}${gameName}`;
     joinable = false;
   }
 
@@ -67,6 +72,7 @@ export function buildRoomDirectoryItem(room: RoomSnapshot): RoomDirectoryItem {
     hostName: host?.name ?? '房主',
     hostCharacterId: host?.characterId ?? 'moses',
     mode: room.mode,
+    matchFormat: room.matchFormat,
     selectedGameId: room.selectedGameId,
     phase: room.phase,
     status,

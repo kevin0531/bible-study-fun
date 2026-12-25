@@ -19,6 +19,7 @@ import {
   ClientMessage,
   DisruptionKind,
   FeedEvent,
+  MatchFormat,
   MINI_GAME_IDS,
   MiniGameId,
   MiniGameRanking,
@@ -27,6 +28,7 @@ import {
   RoomPhase,
   RoomSnapshot,
   ServerMessage,
+  TeamId,
 } from './protocol.ts';
 import {
   clampProgress,
@@ -34,10 +36,22 @@ import {
   sanitizeBoardRounds,
   sanitizeCharacterId,
   sanitizeChatText,
+  sanitizeMatchFormat,
   sanitizeMiniGameId,
   sanitizeName,
   sanitizePartyMode,
+  sanitizeTeamId,
 } from './sanitize.ts';
+import {
+  MATCH_FORMAT_META,
+  TEAM_META,
+  computeBoardTeamStanding,
+  computeMiniGameTeamStanding,
+  fitTeamFormatForPlayerCount,
+  getTeamTargetPerSide,
+  getTeamTargetTotal,
+  isTeamFormat,
+} from './teamUtils.ts';
 
 export const MAX_PLAYERS_PER_ROOM = 8;
 
@@ -108,6 +122,7 @@ export interface PartyRoomCallbacks {
 export class PartyRoomCore {
   public readonly code: string;
   private mode: PartyMode;
+  private matchFormat: MatchFormat = 'ffa';
   private phase: RoomPhase = 'lobby';
   private hostId: string;
   private selectedGameId: MiniGameId;
@@ -130,12 +145,18 @@ export class PartyRoomCore {
   constructor(
     code: string,
     hostPlayer: { id: string; name: string; characterId: CharacterId },
-    options: { mode: PartyMode; selectedGameId?: MiniGameId; maxRounds?: BoardRoundCount },
+    options: {
+      mode: PartyMode;
+      matchFormat?: MatchFormat;
+      selectedGameId?: MiniGameId;
+      maxRounds?: BoardRoundCount;
+    },
     callbacks: PartyRoomCallbacks,
   ) {
     this.code = code;
     this.hostId = hostPlayer.id;
     this.mode = sanitizePartyMode(options.mode);
+    this.matchFormat = sanitizeMatchFormat(options.matchFormat);
     this.selectedGameId = sanitizeMiniGameId(options.selectedGameId, 'trait-link-match');
     this.callbacks = callbacks;
 
@@ -179,6 +200,7 @@ export class PartyRoomCore {
     characterId: CharacterId,
     isHost: boolean,
     isBot: boolean,
+    team?: TeamId,
   ): PlayerState {
     return {
       id,
@@ -186,6 +208,7 @@ export class PartyRoomCore {
       characterId,
       isHost,
       isBot,
+      team: team ?? this.pickAutoTeam(),
       stars: 0,
       dust: 6,
       boardTile: 0,
@@ -200,6 +223,62 @@ export class PartyRoomCore {
     };
   }
 
+  private countTeamMembers(team: TeamId): number {
+    return this.players.filter((p) => p.team === team).length;
+  }
+
+  private pickAutoTeam(): TeamId {
+    const blueCount = this.countTeamMembers('blue');
+    const goldCount = this.countTeamMembers('gold');
+    return blueCount <= goldCount ? 'blue' : 'gold';
+  }
+
+  private rebalanceAllTeams(): void {
+    const humans = this.players.filter((p) => !p.isBot);
+    const bots = this.players.filter((p) => p.isBot);
+    const ordered = [...humans, ...bots];
+    ordered.forEach((p, idx) => {
+      p.team = idx % 2 === 0 ? 'blue' : 'gold';
+    });
+  }
+
+  /** 確保兩隊人數嚴格符合目前團隊賽制（藍／金各 perTeam 人），不會超額也不會落單 */
+  private normalizeTeamsForFormat(): void {
+    if (!isTeamFormat(this.matchFormat)) return;
+    this.matchFormat = fitTeamFormatForPlayerCount(this.matchFormat, this.players.length);
+    const perTeam = getTeamTargetPerSide(this.matchFormat);
+    for (const p of this.players) {
+      if (p.team !== 'blue' && p.team !== 'gold') {
+        p.team = this.pickAutoTeam();
+      }
+    }
+    // 若任一隊超過 perTeam 人，優先移動電腦夥伴，其次移動非房主成員到另一隊
+    for (const overTeam of ['blue', 'gold'] as const) {
+      const otherTeam: TeamId = overTeam === 'blue' ? 'gold' : 'blue';
+      while (this.countTeamMembers(overTeam) > perTeam) {
+        const candidate =
+          this.players.find((p) => p.team === overTeam && p.isBot) ??
+          [...this.players].reverse().find((p) => p.team === overTeam && !p.isHost) ??
+          this.players.find((p) => p.team === overTeam);
+        if (!candidate) break;
+        candidate.team = otherTeam;
+      }
+    }
+  }
+
+  /** 依藍、金交錯排列玩家順序，讓大富翁擲骰輪流更熱鬧 */
+  private interleaveTeamTurnOrder(): void {
+    const blues = this.players.filter((p) => p.team !== 'gold');
+    const golds = this.players.filter((p) => p.team === 'gold');
+    const merged: PlayerState[] = [];
+    const maxLen = Math.max(blues.length, golds.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (blues[i]) merged.push(blues[i]);
+      if (golds[i]) merged.push(golds[i]);
+    }
+    this.players = merged;
+  }
+
   private pushFeed(text: string, tone: FeedEvent['tone'] = 'system'): void {
     this.feed = [{ id: uid('ev'), ts: Date.now(), text, tone }, ...this.feed].slice(0, 14);
   }
@@ -208,6 +287,7 @@ export class PartyRoomCore {
     return {
       code: this.code,
       mode: this.mode,
+      matchFormat: this.matchFormat,
       phase: this.phase,
       hostId: this.hostId,
       selectedGameId: this.selectedGameId,
@@ -265,8 +345,29 @@ export class PartyRoomCore {
     // 尊重每位真人剛在兩步驟報到中親手挑選的聖經人物，不偷偷替換
     const charId = sanitizeCharacterId(rawCharId, 'david');
 
+    // 若團隊模式人數因真人加入超過目前編制上限，先換掉一名電腦或自動升級為 3v3 / 4v4
+    if (isTeamFormat(this.matchFormat)) {
+      const targetTotal = getTeamTargetTotal(this.matchFormat);
+      if (this.players.length >= targetTotal) {
+        const botIdx = this.players.findIndex((p) => p.isBot);
+        if (botIdx >= 0) {
+          this.players.splice(botIdx, 1);
+        } else {
+          const upgraded = fitTeamFormatForPlayerCount(this.matchFormat, this.players.length + 1);
+          if (upgraded !== this.matchFormat) {
+            this.matchFormat = upgraded;
+            this.pushFeed(
+              `🚩 人數增加，房間自動升級為「${MATCH_FORMAT_META[upgraded].label}」！`,
+              'system',
+            );
+          }
+        }
+      }
+    }
+
     const guest = this.createPlayerState(playerId, name, charId, false, false);
     this.players.push(guest);
+    this.normalizeTeamsForFormat();
     this.pushFeed(
       canJoinFinished
         ? `👋 ${name} 扮演「${CHARACTERS_BY_ID[charId].name}」加入準備下一局！`
@@ -363,6 +464,26 @@ export class PartyRoomCore {
       case 'configure_room': {
         if (playerId !== this.hostId || this.phase !== 'lobby') return;
         if (msg.mode) this.mode = sanitizePartyMode(msg.mode);
+        if (msg.matchFormat) {
+          const nextFormat = sanitizeMatchFormat(msg.matchFormat);
+          if (isTeamFormat(nextFormat)) {
+            const humanCount = this.players.filter((p) => !p.isBot).length;
+            const fitted = fitTeamFormatForPlayerCount(nextFormat, humanCount);
+            this.matchFormat = fitted;
+            const maxTotal = getTeamTargetTotal(fitted);
+            // 若原本補了過多電腦超過新賽制人數，先縮減多餘的電腦夥伴
+            while (this.players.length > maxTotal) {
+              const botIdx = [...this.players].reverse().findIndex((p) => p.isBot);
+              if (botIdx < 0) break;
+              this.players.splice(this.players.length - 1 - botIdx, 1);
+            }
+            this.normalizeTeamsForFormat();
+            this.pushFeed(`🚩 已切換為「${MATCH_FORMAT_META[fitted].label}」（藍隊 vs 金隊）！`, 'system');
+          } else {
+            this.matchFormat = 'ffa';
+            this.pushFeed('🏁 已切換為「個人賽」模式！', 'system');
+          }
+        }
         if (msg.selectedGameId) {
           this.selectedGameId = sanitizeMiniGameId(msg.selectedGameId, this.selectedGameId);
         }
@@ -373,9 +494,61 @@ export class PartyRoomCore {
         break;
       }
 
+      case 'switch_team': {
+        if (this.phase !== 'lobby' || !isTeamFormat(this.matchFormat)) return;
+        const targetId =
+          msg.targetPlayerId && playerId === this.hostId ? msg.targetPlayerId : playerId;
+        const target = this.players.find((p) => p.id === targetId);
+        if (!target) return;
+        const destTeam = sanitizeTeamId(msg.team, 'blue');
+        if (target.team === destTeam) return;
+        const perTeam = getTeamTargetPerSide(this.matchFormat);
+        const destCount = this.countTeamMembers(destTeam);
+        if (destCount < perTeam) {
+          target.team = destTeam;
+        } else {
+          // 目標隊滿員時，優先與該隊的一名電腦隊友互換；若由房主主動調整，也可與該隊非房主成員對調
+          const swapCandidate =
+            this.players.find((p) => p.team === destTeam && p.isBot) ??
+            (playerId === this.hostId
+              ? [...this.players]
+                  .reverse()
+                  .find((p) => p.team === destTeam && p.id !== target.id && !p.isHost) ??
+                this.players.find((p) => p.team === destTeam && p.id !== target.id)
+              : undefined);
+          if (!swapCandidate) return;
+          const prevTeam: TeamId = destTeam === 'blue' ? 'gold' : 'blue';
+          swapCandidate.team = prevTeam;
+          target.team = destTeam;
+        }
+        this.pushFeed(
+          `${TEAM_META[destTeam].badge} ${target.name} 加入「${TEAM_META[destTeam].name}」！`,
+          'system',
+        );
+        this.broadcastState();
+        break;
+      }
+
+      case 'balance_teams': {
+        if (playerId !== this.hostId || this.phase !== 'lobby' || !isTeamFormat(this.matchFormat)) {
+          return;
+        }
+        this.rebalanceAllTeams();
+        this.normalizeTeamsForFormat();
+        this.pushFeed('⚖️ 房主已重新平均分配藍隊與金隊成員！', 'system');
+        this.broadcastState();
+        break;
+      }
+
       case 'fill_bots': {
         if (playerId !== this.hostId || this.phase !== 'lobby') return;
-        const desired = Math.min(MAX_PLAYERS_PER_ROOM, Math.max(2, Math.min(4, msg.targetCount ?? 4)));
+        const defaultTarget = isTeamFormat(this.matchFormat)
+          ? getTeamTargetTotal(this.matchFormat)
+          : 4;
+        const desired = Math.min(
+          MAX_PLAYERS_PER_ROOM,
+          Math.max(2, msg.targetCount ?? defaultTarget),
+        );
         const usedChars = new Set(this.players.map((p) => p.characterId));
         let added = 0;
         while (this.players.length < desired) {
@@ -387,6 +560,7 @@ export class PartyRoomCore {
           this.players.push(this.createPlayerState(uid('bot'), botName, nextChar, false, true));
           added++;
         }
+        this.normalizeTeamsForFormat();
         if (added > 0) {
           this.pushFeed(`🤖 已補入 ${added} 位聖經 AI 夥伴同樂！`, 'system');
         }
@@ -405,12 +579,26 @@ export class PartyRoomCore {
       case 'start_party': {
         if (playerId !== this.hostId || this.phase !== 'lobby') return;
         this.resetPartyProgress();
+        if (isTeamFormat(this.matchFormat)) {
+          this.normalizeTeamsForFormat();
+          const targetTotal = getTeamTargetTotal(this.matchFormat);
+          if (this.players.length < targetTotal) {
+            this.handleAction(playerId, { type: 'fill_bots', targetCount: targetTotal });
+          }
+          this.normalizeTeamsForFormat();
+          this.interleaveTeamTurnOrder();
+        }
         if (this.mode === 'board') {
           if (this.players.length === 1) {
             this.handleAction(playerId, { type: 'fill_bots', targetCount: 4 });
           }
           this.phase = 'board_turn';
-          this.pushFeed('🎲 聖光旅途考查班開始！第 1 回合擲骰！', 'star');
+          this.pushFeed(
+            isTeamFormat(this.matchFormat)
+              ? `🚩 ${MATCH_FORMAT_META[this.matchFormat].label}開賽！藍隊 vs 金隊第 1 回合擲骰！`
+              : '🎲 聖光旅途考查班開始！第 1 回合擲骰！',
+            'star',
+          );
           this.broadcastState();
           this.scheduleBotBoardTurnIfNeeded();
         } else {
@@ -816,9 +1004,19 @@ export class PartyRoomCore {
     this.clearTimers();
 
     const sorted = [...this.players].sort((a, b) => b.roundMiniGameScore - a.roundMiniGameScore);
+    const teamMode = isTeamFormat(this.matchFormat);
+    const teamStanding = teamMode ? computeMiniGameTeamStanding(this.players) : null;
+
     const rankings: MiniGameRanking[] = sorted.map((p, idx) => {
       const rank = idx + 1;
-      const dustEarned = rewardDustForRank(rank);
+      let dustEarned = rewardDustForRank(rank);
+      if (teamMode && teamStanding) {
+        if (teamStanding.winner === 'tie') {
+          dustEarned += 2;
+        } else if (p.team === teamStanding.winner) {
+          dustEarned += 3;
+        }
+      }
       p.dust += dustEarned;
       p.totalMiniGameScore += p.roundMiniGameScore;
       p.roundMiniGameDone = true;
@@ -827,6 +1025,7 @@ export class PartyRoomCore {
         playerId: p.id,
         name: p.name,
         characterId: p.characterId,
+        team: p.team,
         score: p.roundMiniGameScore,
         rank,
         dustEarned,
@@ -835,7 +1034,20 @@ export class PartyRoomCore {
 
     this.activeMiniGame.rankings = rankings;
     this.phase = 'minigame_results';
-    if (rankings[0]) {
+    if (teamMode && teamStanding) {
+      if (teamStanding.winner === 'tie') {
+        this.pushFeed(
+          `🤝 本輪團隊平手（藍隊 ${teamStanding.blue.totalScore} vs 金隊 ${teamStanding.gold.totalScore}），全員各得 +2 ✨ 團隊獎勵！`,
+          'star',
+        );
+      } else {
+        const winMeta = TEAM_META[teamStanding.winner];
+        this.pushFeed(
+          `🏆 ${winMeta.badge} ${winMeta.name}勝出（藍隊 ${teamStanding.blue.totalScore} vs 金隊 ${teamStanding.gold.totalScore}），全隊加贈 +3 ✨！`,
+          'star',
+        );
+      }
+    } else if (rankings[0]) {
       this.pushFeed(
         `🏆 本輪冠軍：${rankings[0].name}（${rankings[0].score} 分，贏得 +${rankings[0].dustEarned} 星塵）！`,
         'star',
@@ -861,6 +1073,20 @@ export class PartyRoomCore {
 
     if (char.skill.type === 'shield') {
       caster.shieldCharges = Math.min(2, caster.shieldCharges + 1);
+      if (isTeamFormat(this.matchFormat)) {
+        const teammate = this.players.find(
+          (p) => p.id !== caster.id && p.team === caster.team && p.shieldCharges < 2,
+        );
+        if (teammate) {
+          teammate.shieldCharges = Math.min(2, teammate.shieldCharges + 1);
+          this.pushFeed(
+            `🛡️ ${caster.name}（${char.name}）開啟「${char.skill.name}」，同時庇護了隊友 ${teammate.name}！`,
+            'skill',
+          );
+          this.broadcastState();
+          return;
+        }
+      }
       this.pushFeed(`🛡️ ${caster.name}（${char.name}）開啟「${char.skill.name}」！`, 'skill');
       this.broadcastState();
       return;
@@ -875,7 +1101,14 @@ export class PartyRoomCore {
 
     if (disruption) {
       const opponents = this.players
-        .filter((p) => p.id !== caster.id)
+        .filter((p) => {
+          if (p.id === caster.id) return false;
+          // 團隊模式下絕不誤傷隊友，只干擾敵隊最高分成員
+          if (isTeamFormat(this.matchFormat)) {
+            return p.team !== caster.team;
+          }
+          return true;
+        })
         .sort((a, b) => b.roundMiniGameScore - a.roundMiniGameScore);
       const target = opponents[0];
       if (target) {
@@ -928,11 +1161,28 @@ export class PartyRoomCore {
       if (winner) winner.stars += 1;
     }
     this.phase = 'party_finished';
-    const champ = [...this.players].sort(
-      (a, b) => b.stars - a.stars || b.dust - a.dust || b.totalMiniGameScore - a.totalMiniGameScore,
-    )[0];
-    if (champ) {
-      this.pushFeed(`👑 聖光旅途考查班總冠軍：${champ.name}（⭐ ${champ.stars} 顆星）！`, 'star');
+    if (isTeamFormat(this.matchFormat)) {
+      const boardStanding = computeBoardTeamStanding(this.players);
+      if (boardStanding.winner === 'tie') {
+        this.pushFeed(
+          `👑 團隊考查班平分秋色！藍隊與金隊同獲 ⭐ ${boardStanding.blue.totalStars} 顆聖光之星！`,
+          'star',
+        );
+      } else {
+        const winMeta = TEAM_META[boardStanding.winner];
+        const winSide = boardStanding[boardStanding.winner];
+        this.pushFeed(
+          `👑 團隊總冠軍：${winMeta.badge} ${winMeta.name}（⭐ ${winSide.totalStars} 顆星・✨ ${winSide.totalDust} 星塵）！`,
+          'star',
+        );
+      }
+    } else {
+      const champ = [...this.players].sort(
+        (a, b) => b.stars - a.stars || b.dust - a.dust || b.totalMiniGameScore - a.totalMiniGameScore,
+      )[0];
+      if (champ) {
+        this.pushFeed(`👑 聖光旅途考查班總冠軍：${champ.name}（⭐ ${champ.stars} 顆星）！`, 'star');
+      }
     }
     this.broadcastState();
   }

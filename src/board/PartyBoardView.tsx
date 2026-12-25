@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Dices, Play, Shield, Sparkles, Star } from 'lucide-react';
 import type { MiniGameId, RoomSnapshot } from '../../shared/protocol';
+import {
+  MATCH_FORMAT_META,
+  TEAM_META,
+  computeBoardTeamStanding,
+  isTeamFormat,
+  resolvePlayerTeam,
+} from '../../shared/teamUtils';
 import { CHARACTERS_BY_ID } from '../data/characters';
 import { BOARD_SURPRISE_CARDS } from '../data/traitQuestions';
 import { MINI_GAME_REGISTRY, MINI_GAMES_BY_ID } from '../minigames/registry';
@@ -57,26 +64,61 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
   };
 
   const nextGameDef = MINI_GAMES_BY_ID[room.selectedGameId];
+  const teamMode = isTeamFormat(room.matchFormat);
+  const boardTeamStanding = teamMode ? computeBoardTeamStanding(players) : null;
+  const myTeam = resolvePlayerTeam(myPlayer);
 
   return (
     <div className="board-screen">
+      {teamMode && boardTeamStanding && (
+        <div className="board-team-scoreboard" aria-label="團隊總分對決">
+          <div className={`bts-side bts-blue ${myTeam === 'blue' ? 'is-my-team' : ''}`}>
+            <strong>
+              {TEAM_META.blue.badge} {TEAM_META.blue.name}
+              {myTeam === 'blue' ? '（你的隊伍）' : ''}
+            </strong>
+            <span>
+              ⭐ {boardTeamStanding.blue.totalStars} 顆星 ・ ✨ {boardTeamStanding.blue.totalDust} 星塵
+            </span>
+          </div>
+          <span className="bts-vs-pill">
+            🚩 {MATCH_FORMAT_META[room.matchFormat].shortLabel} VS
+          </span>
+          <div className={`bts-side bts-gold ${myTeam === 'gold' ? 'is-my-team' : ''}`}>
+            <strong>
+              {TEAM_META.gold.badge} {TEAM_META.gold.name}
+              {myTeam === 'gold' ? '（你的隊伍）' : ''}
+            </strong>
+            <span>
+              ⭐ {boardTeamStanding.gold.totalStars} 顆星 ・ ✨ {boardTeamStanding.gold.totalDust} 星塵
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* 玩家記分列：清楚標示「你」、所扮演聖經人物、當前位置與誰正在擲骰 */}
       <div className="board-players-strip" aria-label="本局玩家與角色排行">
         {players.map((p, idx) => {
           const active = room.phase === 'board_turn' && idx === board.activeTurnIndex;
           const isMe = p.id === myPlayerId;
           const char = CHARACTERS_BY_ID[p.characterId];
+          const pTeam = resolvePlayerTeam(p, idx);
           const currentTileName = BOARD_TILES[p.boardTile]?.name ?? '伊甸起點';
           return (
             <div
               key={p.id}
               className={`board-player-pill ${active ? 'is-active-turn' : ''} ${
                 isMe ? 'is-me' : ''
-              }`}
+              } ${teamMode ? `is-team-${pTeam}` : ''}`}
             >
               <CharacterAvatar characterId={p.characterId} size={42} />
               <div className="bp-info">
                 <div className="bp-name-row">
+                  {teamMode && (
+                    <span className={`team-inline-chip team-chip-${pTeam}`}>
+                      {TEAM_META[pTeam].shortName}
+                    </span>
+                  )}
                   <strong>
                     {p.name}
                     {p.isBot ? ' 🤖' : ''}
@@ -211,9 +253,16 @@ export const PartyBoardView: React.FC<PartyBoardViewProps> = ({
                           className="star-beacon-ring"
                         />
                       )}
-                      {isMe && (
+                      {isMe ? (
                         <circle r="19" fill="none" stroke="#F5A623" strokeWidth="4" />
-                      )}
+                      ) : teamMode ? (
+                        <circle
+                          r="17"
+                          fill="none"
+                          stroke={TEAM_META[resolvePlayerTeam(occ)].borderColor}
+                          strokeWidth="3.5"
+                        />
+                      ) : null}
                       <circle
                         r={isMe ? 15.5 : 13.5}
                         fill={char.color}

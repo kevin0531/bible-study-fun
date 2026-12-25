@@ -19,6 +19,8 @@ import {
   BOARD_ROUND_OPTIONS,
   BoardRoundCount,
   HubSnapshot,
+  MATCH_FORMAT_OPTIONS,
+  MatchFormat,
   MAX_ACTIVE_ROOMS,
   MiniGameId,
   PartyMode,
@@ -27,6 +29,13 @@ import {
 } from '../shared/protocol';
 import { buildLeaderboardEntriesFromRoom, getTodayDateKey } from '../shared/leaderboard';
 import { buildRoomDirectoryItem } from '../shared/roomDirectory';
+import {
+  MATCH_FORMAT_META,
+  TEAM_META,
+  computeMiniGameTeamStanding,
+  isTeamFormat,
+  resolvePlayerTeam,
+} from '../shared/teamUtils';
 import { PartyBoardView } from './board/PartyBoardView';
 import { BibleCodexModal } from './components/BibleCodexModal';
 import { BugReportModal } from './components/BugReportModal';
@@ -57,6 +66,7 @@ import { LocalPlayerProfile, loadLocalProfile, saveLocalProfile } from './utils/
 export function App() {
   const [profile, setProfile] = useState<LocalPlayerProfile>(() => loadLocalProfile());
   const [boardRounds, setBoardRounds] = useState<BoardRoundCount>(3);
+  const [homeMatchFormat, setHomeMatchFormat] = useState<MatchFormat>('ffa');
   const [joinCodeInput, setJoinCodeInput] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return (params.get('room') || '').toUpperCase().slice(0, 6);
@@ -374,6 +384,7 @@ export function App() {
         {
           type: 'create_room',
           mode: currentIntent.mode ?? 'board',
+          matchFormat: homeMatchFormat,
           selectedGameId: (currentIntent.gameId as MiniGameId) ?? 'trait-link-match',
           maxRounds: boardRounds,
           player: {
@@ -399,6 +410,7 @@ export function App() {
       client.send({
         type: 'create_room',
         mode: currentIntent.mode ?? 'board',
+        matchFormat: homeMatchFormat,
         selectedGameId: (currentIntent.gameId as MiniGameId) ?? 'trait-link-match',
         maxRounds: boardRounds,
         player: {
@@ -589,6 +601,25 @@ export function App() {
                   </button>
                 ))}
               </div>
+
+              <div className="round-pills home-format-pills" role="group" aria-label="個人賽或團隊分組賽制">
+                {MATCH_FORMAT_OPTIONS.map((fmt) => {
+                  const meta = MATCH_FORMAT_META[fmt];
+                  return (
+                    <button
+                      key={fmt}
+                      type="button"
+                      className={`swap-chip ${homeMatchFormat === fmt ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        partyAudio.playTap();
+                        setHomeMatchFormat(fmt);
+                      }}
+                    >
+                      {fmt === 'ffa' ? '🏁 個人賽' : `🚩 ${meta.shortLabel} 團隊`}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="featured-actions">
@@ -711,14 +742,17 @@ export function App() {
               ))}
             </div>
 
-            {/* 預告擴充條（有待推新玩法時顯示） */}
+            {/* 預告擴充條（有待推新玩法時以小字呈現） */}
             {UPCOMING_MINI_GAMES.length > 0 && (
               <div className="upcoming-strip">
-                <strong>✨ 更多新玩法陸續推出：</strong>
+                <strong>✨ 更多規劃中玩法（搶先看）：</strong>
                 <div className="upcoming-chips">
                   {UPCOMING_MINI_GAMES.map((u) => (
                     <span key={u.id} className="upcoming-pill" title={u.tagline}>
-                      {u.icon} {u.title}
+                      <span className="upcoming-pill-title">
+                        {u.icon} {u.title}
+                      </span>
+                      <span className="upcoming-pill-sub">{u.tagline}</span>
                     </span>
                   ))}
                 </div>
@@ -760,7 +794,13 @@ export function App() {
           myPlayerId={myPlayerId}
           connStatus={connStatus}
           onConfigureRoom={(cfg) => clientRef.current?.send({ type: 'configure_room', ...cfg })}
-          onFillBots={() => clientRef.current?.send({ type: 'fill_bots', targetCount: 4 })}
+          onSwitchTeam={(team, targetPlayerId) =>
+            clientRef.current?.send({ type: 'switch_team', team, targetPlayerId })
+          }
+          onBalanceTeams={() => clientRef.current?.send({ type: 'balance_teams' })}
+          onFillBots={(targetCount) =>
+            clientRef.current?.send({ type: 'fill_bots', targetCount })
+          }
           onRemoveBots={() => clientRef.current?.send({ type: 'remove_bots' })}
           onStartParty={() => clientRef.current?.send({ type: 'start_party' })}
           onSendChat={handleSendChat}
@@ -791,17 +831,56 @@ export function App() {
     if (room.phase === 'minigame_playing' && room.activeMiniGame) {
       const def = MINI_GAMES_BY_ID[room.activeMiniGame.gameId];
       const GameComponent = def.Component;
+      const teamMode = isTeamFormat(room.matchFormat);
+      const teamStanding = teamMode ? computeMiniGameTeamStanding(room.players) : null;
+      const myTeam = resolvePlayerTeam(myRoomPlayer);
+      const totalTeamPts = teamStanding
+        ? teamStanding.blue.totalScore + teamStanding.gold.totalScore
+        : 0;
+      const blueRatio =
+        teamStanding && totalTeamPts > 0
+          ? Math.max(12, Math.min(88, Math.round((teamStanding.blue.totalScore / totalTeamPts) * 100)))
+          : 50;
+
       return (
         <div className="active-minigame-shell">
           <div className="minigame-topbar">
             <div className="mg-top-title">
               <span>{def.icon}</span>
               <strong>{def.title}</strong>
+              {teamMode && (
+                <span className="mini-chip chip-gold">
+                  🚩 {MATCH_FORMAT_META[room.matchFormat].shortLabel}
+                </span>
+              )}
             </div>
             <div className={`mg-timer-pill ${room.activeMiniGame.remainingSec <= 10 ? 'is-urgent' : ''}`}>
               <Clock size={16} /> {room.activeMiniGame.remainingSec} 秒
             </div>
           </div>
+
+          {teamMode && teamStanding && (
+            <div className="live-team-scorebar" aria-label="團隊即時總分對決">
+              <div className={`lts-side lts-blue ${myTeam === 'blue' ? 'is-my-team' : ''}`}>
+                <span>
+                  {TEAM_META.blue.badge} {TEAM_META.blue.shortName}
+                  {myTeam === 'blue' ? '（你）' : ''}
+                </span>
+                <strong>{teamStanding.blue.totalScore} 分</strong>
+              </div>
+              <div className="lts-bar-track" aria-hidden="true">
+                <div className="lts-bar-blue" style={{ width: `${blueRatio}%` }} />
+                <div className="lts-bar-gold" style={{ width: `${100 - blueRatio}%` }} />
+              </div>
+              <div className={`lts-side lts-gold ${myTeam === 'gold' ? 'is-my-team' : ''}`}>
+                <strong>{teamStanding.gold.totalScore} 分</strong>
+                <span>
+                  {myTeam === 'gold' ? '（你）' : ''}
+                  {TEAM_META.gold.shortName} {TEAM_META.gold.badge}
+                </span>
+              </div>
+            </div>
+          )}
 
           <Suspense
             fallback={
@@ -873,7 +952,10 @@ export function App() {
             <h1>聖經考查趣</h1>
             {room && (
               <span className="brand-sub">
-                房間 {room.code} ・ {room.players.length} 人同樂
+                房間 {room.code} ・{' '}
+                {isTeamFormat(room.matchFormat)
+                  ? `🚩 ${MATCH_FORMAT_META[room.matchFormat].shortLabel} 團隊賽`
+                  : `${room.players.length} 人同樂`}
               </span>
             )}
           </div>

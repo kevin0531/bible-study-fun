@@ -2,21 +2,35 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Bot,
   Check,
   Copy,
+  Flag,
   Play,
   QrCode,
+  Scale,
   Sparkles,
   Users,
 } from 'lucide-react';
 import {
   BOARD_ROUND_OPTIONS,
   BoardRoundCount,
+  MATCH_FORMAT_OPTIONS,
+  MatchFormat,
   MiniGameId,
   PartyMode,
   RoomSnapshot,
+  TeamId,
 } from '../../shared/protocol';
+import {
+  MATCH_FORMAT_META,
+  TEAM_META,
+  getTeamTargetPerSide,
+  getTeamTargetTotal,
+  isTeamFormat,
+  resolvePlayerTeam,
+} from '../../shared/teamUtils';
 import { CHARACTERS_BY_ID } from '../data/characters';
 import { MINI_GAME_REGISTRY } from '../minigames/registry';
 import type { ConnectionStatus } from '../network/multiplayerClient';
@@ -30,10 +44,13 @@ interface LobbyRoomProps {
   connStatus: ConnectionStatus;
   onConfigureRoom: (cfg: {
     mode?: PartyMode;
+    matchFormat?: MatchFormat;
     selectedGameId?: MiniGameId;
     maxRounds?: BoardRoundCount;
   }) => void;
-  onFillBots: () => void;
+  onSwitchTeam: (team: TeamId, targetPlayerId?: string) => void;
+  onBalanceTeams: () => void;
+  onFillBots: (targetCount?: number) => void;
   onRemoveBots: () => void;
   onStartParty: () => void;
   onSendChat: (text: string) => void;
@@ -46,6 +63,8 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
   myPlayerId,
   connStatus,
   onConfigureRoom,
+  onSwitchTeam,
+  onBalanceTeams,
   onFillBots,
   onRemoveBots,
   onStartParty,
@@ -61,6 +80,14 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
   const isHost = room.hostId === myPlayerId;
   const hasBots = room.players.some((p) => p.isBot);
   const me = room.players.find((p) => p.id === myPlayerId);
+  const teamMode = isTeamFormat(room.matchFormat);
+  const perTeamCap = getTeamTargetPerSide(room.matchFormat);
+  const targetTotal = teamMode ? getTeamTargetTotal(room.matchFormat) : 4;
+  const humanCount = room.players.filter((p) => !p.isBot).length;
+
+  const bluePlayers = room.players.filter((p, i) => resolvePlayerTeam(p, i) === 'blue');
+  const goldPlayers = room.players.filter((p, i) => resolvePlayerTeam(p, i) === 'gold');
+  const myTeam: TeamId = me ? resolvePlayerTeam(me) : 'blue';
 
   useEffect(() => {
     let active = true;
@@ -187,6 +214,46 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
           </button>
         </div>
 
+        {/* 賽制切換：個人賽 / 2v2 / 3v3 / 4v4 */}
+        <div className="lobby-format-box">
+          <div className="lobby-format-head">
+            <span className="lobby-format-label">
+              <Flag size={15} /> 對戰賽制：
+            </span>
+            <div className="round-pills" role="group" aria-label="對戰賽制選擇">
+              {MATCH_FORMAT_OPTIONS.map((fmt) => {
+                const meta = MATCH_FORMAT_META[fmt];
+                const disabledByHumans =
+                  isTeamFormat(fmt) && humanCount > meta.totalPlayers;
+                return (
+                  <button
+                    key={fmt}
+                    type="button"
+                    disabled={!isHost || disabledByHumans}
+                    className={`swap-chip ${room.matchFormat === fmt ? 'is-selected' : ''}`}
+                    title={
+                      disabledByHumans
+                        ? `目前已有 ${humanCount} 位真人，請選擇較大編制`
+                        : meta.description
+                    }
+                    onClick={() => {
+                      partyAudio.playTap();
+                      onConfigureRoom({ matchFormat: fmt });
+                    }}
+                  >
+                    {fmt === 'ffa' ? '🏁 個人賽' : `🚩 ${meta.shortLabel}（${meta.totalPlayers} 人）`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {teamMode && (
+            <p className="lobby-format-hint">
+              ✨ 藍隊 vs 金隊同心加總積分！護盾庇護隊友、干擾僅鎖定敵隊；人數不足開局時自動補電腦隊友。
+            </p>
+          )}
+        </div>
+
         {room.mode === 'board' ? (
           <div className="lobby-sub-options">
             <span>桌遊回合數（每回合輪流玩不同小遊戲）：</span>
@@ -223,36 +290,134 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
         )}
       </section>
 
-      {/* 房間成員與所選聖經角色 */}
+      {/* 房間成員與所選聖經角色（團隊模式自動切換為藍隊 vs 金隊雙欄分隊面板） */}
       <section className="party-card">
         <div className="roster-section-head">
-          <h3>房間裡的夥伴（{room.players.length}/8）</h3>
-          <button type="button" className="party-btn btn-cream btn-sm" onClick={onOpenRoster}>
-            <Sparkles size={15} /> 換人物（{me ? CHARACTERS_BY_ID[me.characterId].name : '摩西'}）
-          </button>
+          <h3>
+            {teamMode
+              ? `🚩 ${MATCH_FORMAT_META[room.matchFormat].label} 分隊名單（${room.players.length}/${targetTotal}）`
+              : `房間裡的夥伴（${room.players.length}/8）`}
+          </h3>
+          <div className="roster-head-actions">
+            {teamMode && isHost && (
+              <button
+                type="button"
+                className="party-btn btn-cream btn-sm"
+                onClick={() => {
+                  partyAudio.playTap();
+                  onBalanceTeams();
+                }}
+              >
+                <Scale size={15} /> 平均分隊
+              </button>
+            )}
+            <button type="button" className="party-btn btn-cream btn-sm" onClick={onOpenRoster}>
+              <Sparkles size={15} /> 換人物（{me ? CHARACTERS_BY_ID[me.characterId].name : '摩西'}）
+            </button>
+          </div>
         </div>
 
-        <div className="lobby-roster-grid">
-          {room.players.map((p) => {
-            const char = CHARACTERS_BY_ID[p.characterId];
-            return (
-              <div
-                key={p.id}
-                className={`lobby-player-tile ${p.id === myPlayerId ? 'is-me' : ''}`}
-                style={{ backgroundColor: char.bgColor }}
-              >
-                <CharacterAvatar characterId={p.characterId} size={52} />
-                <strong>
-                  {p.name} {p.isHost ? '👑' : ''}
-                </strong>
-                <span className="lpt-char">
-                  {char.name}・{char.skill.name}
-                </span>
-                <span className="lpt-tag">{p.isBot ? '🤖 電腦夥伴' : '📱 真人'}</span>
-              </div>
-            );
-          })}
-        </div>
+        {teamMode ? (
+          <div className="lobby-teams-grid">
+            {(['blue', 'gold'] as const).map((teamId) => {
+              const meta = TEAM_META[teamId];
+              const list = teamId === 'blue' ? bluePlayers : goldPlayers;
+              const otherTeam: TeamId = teamId === 'blue' ? 'gold' : 'blue';
+              const emptySlots = Math.max(0, perTeamCap - list.length);
+              const humanOnDest = list.filter((p) => !p.isBot).length;
+              const canJoinThisTeam = myTeam !== teamId && humanOnDest < perTeamCap;
+
+              return (
+                <div key={teamId} className={`lobby-team-col team-col-${teamId}`}>
+                  <div className="lobby-team-head">
+                    <div className="lobby-team-title">
+                      <span>{meta.badge}</span>
+                      <strong>{meta.name}</strong>
+                      <span className="lobby-team-count">
+                        {list.length} / {perTeamCap}
+                      </span>
+                    </div>
+                    {canJoinThisTeam && (
+                      <button
+                        type="button"
+                        className="party-btn btn-cream btn-sm team-join-btn"
+                        onClick={() => {
+                          partyAudio.playTap();
+                          onSwitchTeam(teamId);
+                        }}
+                      >
+                        加入{meta.shortName}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="lobby-team-members">
+                    {list.map((p) => {
+                      const char = CHARACTERS_BY_ID[p.characterId];
+                      const canMove = isHost || p.id === myPlayerId;
+                      return (
+                        <div
+                          key={p.id}
+                          className={`lobby-team-member ${p.id === myPlayerId ? 'is-me' : ''}`}
+                        >
+                          <CharacterAvatar characterId={p.characterId} size={42} />
+                          <div className="ltm-info">
+                            <strong>
+                              {p.name} {p.isHost ? '👑' : ''}
+                            </strong>
+                            <span>
+                              {char.name}・{p.isBot ? '🤖 電腦隊友' : '📱 真人'}
+                            </span>
+                          </div>
+                          {canMove && (
+                            <button
+                              type="button"
+                              className="team-swap-mini-btn"
+                              title={`調至${TEAM_META[otherTeam].name}`}
+                              onClick={() => {
+                                partyAudio.playTap();
+                                onSwitchTeam(otherTeam, p.id);
+                              }}
+                            >
+                              <ArrowLeftRight size={13} /> 換隊
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {Array.from({ length: emptySlots }).map((_, idx) => (
+                      <div key={`empty-${teamId}-${idx}`} className="lobby-team-slot-empty">
+                        等待隊友加入（開局自動補電腦）
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="lobby-roster-grid">
+            {room.players.map((p) => {
+              const char = CHARACTERS_BY_ID[p.characterId];
+              return (
+                <div
+                  key={p.id}
+                  className={`lobby-player-tile ${p.id === myPlayerId ? 'is-me' : ''}`}
+                  style={{ backgroundColor: char.bgColor }}
+                >
+                  <CharacterAvatar characterId={p.characterId} size={52} />
+                  <strong>
+                    {p.name} {p.isHost ? '👑' : ''}
+                  </strong>
+                  <span className="lpt-char">
+                    {char.name}・{char.skill.name}
+                  </span>
+                  <span className="lpt-tag">{p.isBot ? '🤖 電腦夥伴' : '📱 真人'}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 房間即時聊天室（開房等待時大家就能先打招呼聊天） */}
@@ -269,9 +434,14 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
         {isHost ? (
           <>
             <div className="bot-btn-group">
-              {room.players.length < 4 && (
-                <button type="button" className="party-btn btn-cream" onClick={onFillBots}>
-                  <Bot size={18} /> 加入電腦夥伴
+              {room.players.length < targetTotal && (
+                <button
+                  type="button"
+                  className="party-btn btn-cream"
+                  onClick={() => onFillBots(targetTotal)}
+                >
+                  <Bot size={18} />{' '}
+                  {teamMode ? `補滿 ${targetTotal} 人電腦隊友` : '加入電腦夥伴'}
                 </button>
               )}
               {hasBots && (
@@ -289,7 +459,12 @@ export const LobbyRoom: React.FC<LobbyRoomProps> = ({
                 onStartParty();
               }}
             >
-              <Play size={22} /> {room.mode === 'board' ? '開始桌遊！' : '開始遊戲！'}
+              <Play size={22} />{' '}
+              {teamMode
+                ? `開始 ${MATCH_FORMAT_META[room.matchFormat].shortLabel} 團隊賽！`
+                : room.mode === 'board'
+                  ? '開始桌遊！'
+                  : '開始遊戲！'}
             </button>
           </>
         ) : (

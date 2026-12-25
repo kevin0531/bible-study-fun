@@ -48,6 +48,7 @@ export class PartyTransportClient {
       },
       {
         mode: msg.mode,
+        matchFormat: msg.matchFormat,
         selectedGameId: msg.selectedGameId,
         maxRounds: msg.maxRounds,
       },
@@ -65,7 +66,7 @@ export class PartyTransportClient {
       room: this.localCore.getSnapshot(),
     });
     if (withBots) {
-      this.localCore.handleAction(this.localPlayerId, { type: 'fill_bots', targetCount: 4 });
+      this.localCore.handleAction(this.localPlayerId, { type: 'fill_bots' });
     }
     this.localCore.handleAction(this.localPlayerId, { type: 'start_party' });
   }

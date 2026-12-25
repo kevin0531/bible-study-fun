@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Radio, Send, Sparkles, Users } from 'lucide-react';
 import { MAX_ACTIVE_ROOMS, type HubSnapshot, type RoomDirectoryItem } from '../../shared/protocol';
+import { MATCH_FORMAT_META, isTeamFormat } from '../../shared/teamUtils';
 import { MINI_GAMES_BY_ID } from '../minigames/registry';
 import type { HubStatus } from '../network/hubClient';
 import { partyAudio } from '../utils/audio';
@@ -142,6 +143,11 @@ export const MainLobbyHub: React.FC<MainLobbyHubProps> = ({
                     <div className="room-dir-info">
                       <div className="room-dir-top">
                         <span className="room-dir-code">{item.code}</span>
+                        {isTeamFormat(item.matchFormat) && (
+                          <span className="room-dir-team-tag">
+                            🚩 {MATCH_FORMAT_META[item.matchFormat!].shortLabel}
+                          </span>
+                        )}
                         <strong>
                           {item.mode === 'board'
                             ? '🎲 聖光旅途大富翁'

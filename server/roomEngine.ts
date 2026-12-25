@@ -255,7 +255,12 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
               name: rawPlayer.name as string,
               characterId: rawPlayer.characterId as never,
             },
-            { mode: msg.mode, selectedGameId: msg.selectedGameId, maxRounds: msg.maxRounds },
+            {
+              mode: msg.mode,
+              matchFormat: msg.matchFormat,
+              selectedGameId: msg.selectedGameId,
+              maxRounds: msg.maxRounds,
+            },
             {
               onBroadcast: (serverMsg) => {
                 for (const sock of sockets.values()) {

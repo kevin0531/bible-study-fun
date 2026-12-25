@@ -15,6 +15,7 @@ import {
 import {
   sanitizeCharacterId,
   sanitizeChatText,
+  sanitizeMatchFormat,
   sanitizeMiniGameId,
   sanitizeName,
   sanitizePartyMode,
@@ -445,6 +446,7 @@ export class MainHubClient {
       hostName: sanitizeName(raw.hostName, '房主'),
       hostCharacterId: sanitizeCharacterId(raw.hostCharacterId, 'moses'),
       mode: sanitizePartyMode(raw.mode),
+      matchFormat: sanitizeMatchFormat(raw.matchFormat),
       selectedGameId: sanitizeMiniGameId(raw.selectedGameId, 'trait-link-match'),
       phase: raw.phase,
       status,

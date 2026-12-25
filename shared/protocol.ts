@@ -33,6 +33,17 @@ export const MINI_GAME_IDS: MiniGameId[] = [
 
 export type PartyMode = 'board' | 'freeplay';
 
+export type TeamId = 'blue' | 'gold';
+
+export type MatchFormat = 'ffa' | 'team2v2' | 'team3v3' | 'team4v4';
+
+export const MATCH_FORMAT_OPTIONS: readonly MatchFormat[] = [
+  'ffa',
+  'team2v2',
+  'team3v3',
+  'team4v4',
+] as const;
+
 export type RoomPhase =
   | 'lobby'
   | 'board_turn'
@@ -55,6 +66,8 @@ export interface PlayerState {
   characterId: CharacterId;
   isHost: boolean;
   isBot: boolean;
+  /** 團隊模式所屬隊伍（藍隊／金隊） */
+  team?: TeamId;
   stars: number;
   dust: number;
   boardTile: number;
@@ -103,6 +116,7 @@ export interface MiniGameRanking {
   playerId: string;
   name: string;
   characterId: CharacterId;
+  team?: TeamId;
   score: number;
   rank: number;
   dustEarned: number;
@@ -154,6 +168,7 @@ export interface RoomDirectoryItem {
   hostName: string;
   hostCharacterId: CharacterId;
   mode: PartyMode;
+  matchFormat?: MatchFormat;
   selectedGameId: MiniGameId;
   phase: RoomPhase;
   status: DirectoryRoomStatus;
@@ -192,6 +207,7 @@ export interface HubSnapshot {
 export interface RoomSnapshot {
   code: string;
   mode: PartyMode;
+  matchFormat: MatchFormat;
   phase: RoomPhase;
   hostId: string;
   selectedGameId: MiniGameId;
@@ -207,6 +223,7 @@ export type ClientMessage =
   | {
       type: 'create_room';
       mode: PartyMode;
+      matchFormat?: MatchFormat;
       selectedGameId?: MiniGameId;
       maxRounds?: BoardRoundCount;
       player: {
@@ -230,8 +247,17 @@ export type ClientMessage =
   | {
       type: 'configure_room';
       mode?: PartyMode;
+      matchFormat?: MatchFormat;
       selectedGameId?: MiniGameId;
       maxRounds?: BoardRoundCount;
+    }
+  | {
+      type: 'switch_team';
+      team: TeamId;
+      targetPlayerId?: string;
+    }
+  | {
+      type: 'balance_teams';
     }
   | {
       type: 'fill_bots';

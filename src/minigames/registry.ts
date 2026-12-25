@@ -247,4 +247,41 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
   MINI_GAME_REGISTRY.map((g) => [g.id, g]),
 ) as Record<MiniGameId, MiniGameDefinition>;
 
-export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [];
+export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
+  {
+    id: 'lost-sheep-maze',
+    title: '尋回迷路小羊',
+    icon: '🐑',
+    tagline: '滑動走過溫馨小迷宮，幫好牧人帶迷路小羊安全回羊圈',
+  },
+  {
+    id: 'manna-catcher',
+    title: '拾取嗎哪接接樂',
+    icon: '🌾',
+    tagline: '左右移動籃子接住清晨天降嗎哪，第六天還有雙倍加分',
+  },
+  {
+    id: 'solomon-scale-balance',
+    title: '所羅門智慧天平',
+    icon: '⚖️',
+    tagline: '放入愛心、謙卑與誠實砝碼，讓智慧天平達成完美平衡',
+  },
+  {
+    id: 'bible-spot-diff',
+    title: '聖經故事找不同',
+    icon: '🔍',
+    tagline: '比對兩張溫馨聖經插畫，眼明手快找出 5 處細微差異',
+  },
+  {
+    id: 'nehemiah-wall-builder',
+    title: '同心重修城牆',
+    icon: '🧱',
+    tagline: '抓準節奏疊放城牆石塊，與夥伴同心修好耶路撒冷城牆',
+  },
+  {
+    id: 'sower-garden-grow',
+    title: '撒種好土花園',
+    icon: '🌱',
+    tagline: '在 3×3 農地播種澆水除荊棘，收成 30、60、100 倍麥穗',
+  },
+];

@@ -201,7 +201,12 @@ export class P2pPartyEngine {
         name: rawPlayer.name as string,
         characterId: rawPlayer.characterId as never,
       },
-      { mode: msg.mode, selectedGameId: msg.selectedGameId, maxRounds: msg.maxRounds },
+      {
+        mode: msg.mode,
+        matchFormat: msg.matchFormat,
+        selectedGameId: msg.selectedGameId,
+        maxRounds: msg.maxRounds,
+      },
       {
         onBroadcast: (serverMsg) => {
           if (this.opSeq !== mySeq) return;

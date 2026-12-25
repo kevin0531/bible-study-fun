@@ -397,7 +397,7 @@
 }
 
 .shelf-head p {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: var(--ink-secondary);
   font-size: 0.9rem;
 }
@@ -466,30 +466,47 @@
 
 .upcoming-strip {
   margin-top: 14px;
-  padding: 12px 16px;
+  padding: 12px 14px;
   border-radius: 16px;
   border: 2px dashed var(--ink-muted);
   background: rgba(255, 253, 247, 0.72);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.86rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
 }
 
 .upcoming-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
+  width: 100%;
 }
 
 .upcoming-pill {
   background: #f5efe0;
-  border: 1.5px solid rgba(22, 50, 79, 0.25);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-weight: 700;
+  border: 1.5px solid rgba(22, 50, 79, 0.22);
+  border-radius: 12px;
+  padding: 5px 10px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
   color: var(--ink-secondary);
+  max-width: 100%;
+}
+
+.upcoming-pill-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.upcoming-pill-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.35;
 }
 
 /* Join Bar */
@@ -4674,8 +4691,8 @@
 .shelf-filter-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 8px;
+  margin: 0 0 16px;
 }
 
 .loading-game-card {
@@ -4697,4 +4714,437 @@
   max-height: 290px;
   overflow-y: auto;
   padding-right: 4px;
+}
+
+/* ==========================================================================
+   Team Mode (2v2 / 3v3 / 4v4 藍隊 vs 金隊團隊分組對抗賽)
+   ========================================================================== */
+.home-format-pills {
+  margin-top: 8px;
+}
+
+.lobby-format-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f8f4e8;
+  border: 2px solid rgba(22, 50, 79, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lobby-format-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-format-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+}
+
+.lobby-format-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.roster-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.lobby-team-col {
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.team-col-blue {
+  background: #ebf5ff;
+  border-color: #1a6fd1;
+}
+
+.team-col-gold {
+  background: #fff6de;
+  border-color: #d98a16;
+}
+
+.lobby-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lobby-team-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+}
+
+.lobby-team-count {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(22, 50, 79, 0.22);
+}
+
+.team-join-btn {
+  padding: 4px 10px !important;
+  min-height: 32px !important;
+  font-size: 0.8rem !important;
+}
+
+.lobby-team-members {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lobby-team-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid rgba(22, 50, 79, 0.22);
+  min-width: 0;
+}
+
+.lobby-team-member.is-me {
+  border-color: var(--ink-primary);
+  box-shadow: 0 2px 0 var(--ink-primary);
+}
+
+.ltm-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ltm-info strong {
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ltm-info span {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-swap-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-primary);
+  background: #fffdf7;
+  color: var(--ink-primary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.team-swap-mini-btn:hover {
+  background: #fef3c7;
+}
+
+.lobby-team-slot-empty {
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px dashed rgba(22, 50, 79, 0.22);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.room-dir-team-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff3cd;
+  border: 1.5px solid #d98a16;
+  color: #8a5100;
+  font-size: 0.72rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* 遊戲中即時藍金隊總分對決條 */
+.live-team-scorebar {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 2.5px solid var(--ink-primary);
+  box-shadow: var(--shadow-toy-sm);
+}
+
+.lts-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lts-blue {
+  color: #1459a8;
+}
+
+.lts-gold {
+  color: #a66205;
+}
+
+.lts-side strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.lts-side.is-my-team {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lts-bar-track {
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid var(--ink-primary);
+  display: flex;
+  background: #f1ece0;
+}
+
+.lts-bar-blue {
+  background: linear-gradient(90deg, #2185eb, #4fa8ff);
+  transition: width 0.35s ease;
+}
+
+.lts-bar-gold {
+  background: linear-gradient(90deg, #f5a623, #f8c44d);
+  transition: width 0.35s ease;
+}
+
+/* 大富翁桌遊藍金隊總星數看板 */
+.board-team-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bts-side {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bts-blue {
+  background: #ebf5ff;
+  border-color: #1a6fd1;
+}
+
+.bts-gold {
+  background: #fff6de;
+  border-color: #d98a16;
+}
+
+.bts-side.is-my-team {
+  box-shadow: 0 3px 0 var(--ink-primary);
+}
+
+.bts-side strong {
+  font-size: 0.9rem;
+}
+
+.bts-side span {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.bts-vs-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ink-primary);
+  color: #ffe082;
+  font-weight: 900;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.team-inline-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.team-chip-blue {
+  background: #dbeeff;
+  color: #1459a8;
+  border: 1.5px solid #1a6fd1;
+}
+
+.team-chip-gold {
+  background: #fff1cc;
+  color: #9c5b00;
+  border: 1.5px solid #d98a16;
+}
+
+.board-player-pill.is-team-blue {
+  border-color: #1a6fd1;
+}
+
+.board-player-pill.is-team-gold {
+  border-color: #d98a16;
+}
+
+/* 團隊結算頒獎卡片 */
+.team-result-banner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-result-banner h2 {
+  margin: 0;
+}
+
+.team-result-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.team-result-card {
+  padding: 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+}
+
+.trc-blue {
+  background: #ebf5ff;
+  border-color: #1a6fd1;
+}
+
+.trc-gold {
+  background: #fff6de;
+  border-color: #d98a16;
+}
+
+.team-result-card.is-winner {
+  box-shadow: 0 4px 0 var(--ink-primary);
+  transform: translateY(-2px);
+}
+
+.trc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.trc-score-big {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--ink-primary);
+}
+
+.trc-mvp {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 640px) {
+  .lobby-teams-grid,
+  .team-result-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board-team-scoreboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .bts-vs-pill {
+    justify-self: center;
+  }
+
+  .live-team-scorebar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .lts-bar-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .lts-gold {
+    justify-content: flex-end;
+  }
 }

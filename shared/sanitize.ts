@@ -2,9 +2,12 @@ import { CHARACTER_IDS, CharacterId } from '../src/data/characters.ts';
 import {
   BOARD_ROUND_OPTIONS,
   BoardRoundCount,
+  MATCH_FORMAT_OPTIONS,
+  MatchFormat,
   MINI_GAME_IDS,
   MiniGameId,
   PartyMode,
+  TeamId,
 } from './protocol.ts';
 
 const ROOM_CODE_RE = /^[A-Z0-9]{4,6}$/;
@@ -37,6 +40,18 @@ export function sanitizeMiniGameId(
 
 export function sanitizePartyMode(raw: unknown): PartyMode {
   return raw === 'freeplay' ? 'freeplay' : 'board';
+}
+
+export function sanitizeMatchFormat(raw: unknown): MatchFormat {
+  if (typeof raw === 'string' && MATCH_FORMAT_OPTIONS.includes(raw as MatchFormat)) {
+    return raw as MatchFormat;
+  }
+  return 'ffa';
+}
+
+export function sanitizeTeamId(raw: unknown, fallback: TeamId = 'blue'): TeamId {
+  if (raw === 'blue' || raw === 'gold') return raw;
+  return fallback;
 }
 
 export function sanitizeBoardRounds(raw: unknown): BoardRoundCount {

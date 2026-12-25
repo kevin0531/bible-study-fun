@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createSeededRng, seededShuffle } from '../../board/boardEngine';
 import { BIBLE_BOOKS, BibleTestament } from '../../data/bibleBooks';
 import { SkillEffectType } from '../../data/characters';
@@ -44,44 +44,83 @@ export const ScrollRushSorterGame: React.FC<MiniGameComponentProps> = ({
         ? '💡 智慧指路中'
         : null;
 
-  const submitChoice = (choice: BibleTestament) => {
-    const isCorrect = book.testament === choice;
-    if (isCorrect) {
-      const nextCombo = combo + 1;
-      const mult = Date.now() < doubleUntil ? 2 : 1;
-      const earned = (75 + Math.min(75, nextCombo * 12)) * mult;
-      const nextScore = scoreRef.current + earned;
-      scoreRef.current = nextScore;
+  // Buff 到期後準時刷新 UI 提示狀態
+  useEffect(() => {
+    const nextExpiry = [doubleUntil, hintUntil]
+      .filter((ts) => ts > Date.now())
+      .sort((a, b) => a - b)[0];
+    if (!nextExpiry) return;
+    const t = window.setTimeout(() => {
+      const nowTs = Date.now();
+      if (doubleUntil && doubleUntil <= nowTs) setDoubleUntil(0);
+      if (hintUntil && hintUntil <= nowTs) setHintUntil(0);
+    }, Math.max(60, nextExpiry - Date.now() + 30));
+    return () => window.clearTimeout(t);
+  }, [doubleUntil, hintUntil]);
 
-      setScore(nextScore);
-      setCombo(nextCombo);
-      setEnergy((e) => Math.min(100, e + 16));
-      partyAudio.playMatch(nextCombo);
+  const submitChoice = useCallback(
+    (choice: BibleTestament) => {
+      const isCorrect = book.testament === choice;
+      if (isCorrect) {
+        const nextCombo = combo + 1;
+        const mult = Date.now() < doubleUntil ? 2 : 1;
+        const earned = (75 + Math.min(75, nextCombo * 12)) * mult;
+        const nextScore = scoreRef.current + earned;
+        scoreRef.current = nextScore;
 
-      setFeedback(
-        `✅ 《${book.name}》屬於${book.testament === 'hebrew' ? '希伯來語經卷' : '希臘語經卷'}（${book.category}）+${earned} 分！`,
-      );
+        setScore(nextScore);
+        setCombo(nextCombo);
+        setEnergy((e) => Math.min(100, e + 16));
+        partyAudio.playMatch(nextCombo);
 
-      onProgress({
-        score: nextScore,
-        progress: Math.min(100, Math.round(((index + 1) / 22) * 100)),
-        combo: nextCombo,
-        booksExploredDelta: 1,
-        exploredBookId: book.id,
-      });
-    } else {
-      partyAudio.playOops();
-      setCombo(0);
-      setFeedback(
-        `💡 《${book.name}》其實是第 ${book.order} 卷，屬於「${
-          book.testament === 'hebrew' ? '希伯來語經卷' : '希臘語經卷'
-        }・${book.category}」喔！`,
-      );
-    }
+        setFeedback(
+          `✅ 《${book.name}》屬於${book.testament === 'hebrew' ? '希伯來語經卷' : '希臘語經卷'}（${book.category}）+${earned} 分！`,
+        );
 
-    setDragOffsetX(0);
-    setIndex((i) => i + 1);
-  };
+        onProgress({
+          score: nextScore,
+          progress: Math.min(100, Math.round(((index + 1) / 22) * 100)),
+          combo: nextCombo,
+          booksExploredDelta: 1,
+          exploredBookId: book.id,
+        });
+      } else {
+        partyAudio.playOops();
+        setCombo(0);
+        setFeedback(
+          `💡 《${book.name}》其實是第 ${book.order} 卷，屬於「${
+            book.testament === 'hebrew' ? '希伯來語經卷' : '希臘語經卷'
+          }・${book.category}」喔！`,
+        );
+      }
+
+      setDragOffsetX(0);
+      setIndex((i) => i + 1);
+    },
+    [book, combo, doubleUntil, index, onProgress],
+  );
+
+  // 桌機鍵盤左右方向鍵快捷分類（若正在聊天室或輸入框打字則自動略過）
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        submitChoice('hebrew');
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        submitChoice('greek');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [submitChoice]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     dragStartXRef.current = e.clientX;

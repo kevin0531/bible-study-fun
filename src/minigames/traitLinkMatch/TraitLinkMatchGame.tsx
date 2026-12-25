@@ -58,6 +58,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
   const [energy, setEnergy] = useState(35);
   const [doubleUntil, setDoubleUntil] = useState(0);
   const [harvestUntil, setHarvestUntil] = useState(0);
+  const [waveTransitioning, setWaveTransitioning] = useState(false);
   const [lastNote, setLastNote] = useState<string>('點選左側人物與右側特徵進行配對連線！');
 
   const scoreRef = useRef(0);
@@ -71,7 +72,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
     };
   }, []);
 
-  // 收到約拿的海霧大泡泡干擾時，將右側卡片柔和洗牌
+  // 收到約拿的海霧大泡泡干擾時，將右側卡片柔和洗牌（Fisher-Yates 均勻洗牌）
   useEffect(() => {
     if (
       incomingDisruption &&
@@ -80,10 +81,24 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
     ) {
       setWave((prev) => ({
         ...prev,
-        rightItems: [...prev.rightItems].sort(() => Math.random() - 0.5),
+        rightItems: seededShuffle(prev.rightItems, Math.random),
       }));
     }
   }, [incomingDisruption]);
+
+  // Buff 到期後準時清除 UI 標籤
+  useEffect(() => {
+    const nextExpiry = [doubleUntil, harvestUntil]
+      .filter((ts) => ts > Date.now())
+      .sort((a, b) => a - b)[0];
+    if (!nextExpiry) return;
+    const t = window.setTimeout(() => {
+      const nowTs = Date.now();
+      if (doubleUntil && doubleUntil <= nowTs) setDoubleUntil(0);
+      if (harvestUntil && harvestUntil <= nowTs) setHarvestUntil(0);
+    }, Math.max(60, nextExpiry - Date.now() + 30));
+    return () => window.clearTimeout(t);
+  }, [doubleUntil, harvestUntil]);
 
   const now = Date.now();
   const activeBuffLabel =
@@ -114,7 +129,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
     setLastNote(`📖 ${pair.person}（${bookName}）：${pair.note}  +${earned} 分！`);
     partyAudio.playMatch(nextCombo);
 
-    const nextMatched = [...matchedIds, pair.id];
+    const nextMatched = Array.from(new Set([...matchedIds, pair.id]));
     setMatchedIds(nextMatched);
     setSelectedLeft(null);
     setSelectedRight(null);
@@ -128,18 +143,21 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
     });
 
     if (nextMatched.length >= PAIRS_PER_WAVE) {
+      setWaveTransitioning(true);
       const tid = window.setTimeout(() => {
         setWave((prev) => buildWave(shuffledPool, prev.waveIndex + 1, seed));
         setMatchedIds([]);
         setSelectedLeft(null);
         setSelectedRight(null);
         setHighlightedId(null);
+        setWaveTransitioning(false);
       }, 360);
       timersRef.current.push(tid);
     }
   };
 
   const evaluatePair = (leftId: string, rightId: string) => {
+    if (waveTransitioning) return;
     if (leftId === rightId) {
       const found = wave.leftItems.find((item) => item.id === leftId);
       if (found) completePair(found);
@@ -161,7 +179,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
   };
 
   const handleSelectLeft = (id: string) => {
-    if (matchedIds.includes(id) || wrongFlash) return;
+    if (waveTransitioning || matchedIds.includes(id) || wrongFlash) return;
     partyAudio.playTap();
     if (selectedRight) {
       evaluatePair(id, selectedRight);
@@ -171,7 +189,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
   };
 
   const handleSelectRight = (id: string) => {
-    if (matchedIds.includes(id) || wrongFlash) return;
+    if (waveTransitioning || matchedIds.includes(id) || wrongFlash) return;
     partyAudio.playTap();
     if (selectedLeft) {
       evaluatePair(selectedLeft, id);
@@ -181,7 +199,7 @@ export const TraitLinkMatchGame: React.FC<MiniGameComponentProps> = ({
   };
 
   const handleCastSkill = (skillType: SkillEffectType) => {
-    if (energy < 100) return;
+    if (energy < 100 || waveTransitioning) return;
     setEnergy(0);
     partyAudio.playSkillHarp();
     onTriggerSkill(skillType);

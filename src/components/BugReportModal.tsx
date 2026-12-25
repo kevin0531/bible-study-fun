@@ -99,6 +99,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ currentContext, 
   const [copied, setCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastSubmittedAt, setLastSubmittedAt] = useState(0);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
 
   const deviceSummary = useMemo(() => detectDeviceSummary(), []);
@@ -114,6 +115,10 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ currentContext, 
   const handleSubmitGoogleForm = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (submitting) return;
+    if (Date.now() - lastSubmittedAt < 5000) {
+      setValidationMsg('剛才已送出過回報，請等 5 秒後再送出下一則喔！');
+      return;
+    }
     if (!description.trim()) {
       setValidationMsg('請簡單描述遇到的狀況或建議，再送出喔！');
       return;
@@ -134,6 +139,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ currentContext, 
         body: body.toString(),
       });
       partyAudio.playMatch(2);
+      setLastSubmittedAt(Date.now());
       setSubmitted(true);
     } catch {
       setValidationMsg('網路暫時無法直接送出，請點下方「開啟 Google 表單頁」或先複製內容！');

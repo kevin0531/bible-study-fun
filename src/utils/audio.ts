@@ -29,22 +29,34 @@ class PartyAudioEngine {
   ): void {
     if (this.muted) return;
     this.unlock();
-    if (!this.ctx) return;
+    if (!this.ctx || this.ctx.state === 'closed') return;
 
-    const now = this.ctx.currentTime + delaySec;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+    try {
+      const now = this.ctx.currentTime + delaySec;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          gain.disconnect();
+        } catch {
+          // ignore
+        }
+      };
+      osc.start(now);
+      osc.stop(now + durationSec + 0.02);
+    } catch {
+      // iOS Safari 鎖屏喚醒或音訊資源忙碌時靜默略過，絕不拋錯中斷遊戲
+    }
   }
 
   public playTap(): void {

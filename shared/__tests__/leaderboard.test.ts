@@ -152,4 +152,24 @@ describe('Daily TOP 6 Leaderboard with Name & IP Deduplication', () => {
     expect(extracted[0].sourceLabel).toBe('同心建方舟');
     expect(extracted[0].ipHash).toBe(ipHash);
   });
+
+  it('clamps minigame leaderboard entries at 6000 while allowing board scores up to 9999', () => {
+    const forgedMini = makeEntry({
+      playerName: '異常高分',
+      sourceId: 'ark-builders',
+      category: 'minigame',
+      score: 999999,
+    });
+    const legitBoard = makeEntry({
+      playerName: '大富翁王',
+      sourceId: 'board',
+      category: 'board',
+      score: 8500,
+    });
+
+    const merged = mergeDailyLeaderboard([], [forgedMini, legitBoard], '2026-12-24');
+    const top6 = getTopSixLeaderboard(merged, '2026-12-24', 'all');
+    expect(top6.find((e) => e.playerName === '異常高分')?.score).toBe(6000);
+    expect(top6.find((e) => e.playerName === '大富翁王')?.score).toBe(8500);
+  });
 });

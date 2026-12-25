@@ -14,14 +14,19 @@ import type {
 import {
   sanitizeCharacterId,
   sanitizeChatText,
+  sanitizeMiniGameId,
   sanitizeName,
+  sanitizePartyMode,
   sanitizeRoomCode,
 } from '../../shared/sanitize';
 import type { CharacterId } from '../data/characters';
 
 const HUB_LEADER_PEER_ID = 'bsp-jw-v1-MAIN-HUB';
 const MAX_HUB_CHAT = 60;
+const MAX_HUB_ROOMS = 80;
+const MAX_HUB_MSGS_PER_SEC = 18;
 const HUB_CHAT_COOLDOWN_MS = 600;
+const HUB_SCORE_COOLDOWN_MS = 1500;
 const STALE_ROOM_TTL_MS = 45_000;
 const STORAGE_LB_KEY = 'bible-study-fun-daily-lb-v1';
 const STORAGE_DEVICE_KEY = 'bible-study-fun-device-id-v1';
@@ -104,6 +109,10 @@ export class MainHubClient {
   private memberConns = new Map<string, DataConnection>();
   private leaderConn: DataConnection | null = null;
   private memberChatLastAt = new Map<string, number>();
+  private memberScoreLastAt = new Map<string, number>();
+  private memberRateBuckets = new Map<string, { windowStart: number; count: number }>();
+  private roomOwnerByCode = new Map<string, string>();
+  private connectSeq = 0;
 
   private leaderRooms = new Map<string, RoomDirectoryItem>();
   private leaderChat: HubChatMessage[] = [];
@@ -292,6 +301,7 @@ export class MainHubClient {
 
     if (this.p2pRole === 'leader') {
       this.leaderRooms.set(item.code, this.myHostedRoom);
+      this.roomOwnerByCode.set(item.code, 'self');
       this.broadcastLeaderHub();
     } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
       try {
@@ -313,6 +323,7 @@ export class MainHubClient {
 
     if (this.p2pRole === 'leader') {
       this.leaderRooms.delete(code);
+      this.roomOwnerByCode.delete(code);
       this.broadcastLeaderHub();
     } else if (this.p2pRole === 'member' && this.leaderConn?.open) {
       try {
@@ -405,7 +416,47 @@ export class MainHubClient {
     };
   }
 
+  private allowMemberMessage(mid: string): boolean {
+    const now = Date.now();
+    const bucket = this.memberRateBuckets.get(mid);
+    if (!bucket || now - bucket.windowStart >= 1000) {
+      this.memberRateBuckets.set(mid, { windowStart: now, count: 1 });
+      return true;
+    }
+    bucket.count += 1;
+    return bucket.count <= MAX_HUB_MSGS_PER_SEC;
+  }
+
+  private sanitizePublishedRoom(raw: RoomDirectoryItem): RoomDirectoryItem | null {
+    const validCode = sanitizeRoomCode(raw.code);
+    if (!validCode) return null;
+    const status =
+      raw.status === 'waiting' || raw.status === 'playing' || raw.status === 'finished'
+        ? raw.status
+        : 'waiting';
+    const playerCount = Math.max(1, Math.min(8, Math.floor(Number(raw.playerCount) || 1)));
+    const statusLabel =
+      typeof raw.statusLabel === 'string'
+        ? raw.statusLabel.replace(/[\u0000-\u001F\u007F<>]/g, '').trim().slice(0, 32) || '等待加入中'
+        : '等待加入中';
+    return {
+      code: validCode,
+      hostName: sanitizeName(raw.hostName, '房主'),
+      hostCharacterId: sanitizeCharacterId(raw.hostCharacterId, 'moses'),
+      mode: sanitizePartyMode(raw.mode),
+      selectedGameId: sanitizeMiniGameId(raw.selectedGameId, 'trait-link-match'),
+      phase: raw.phase,
+      status,
+      statusLabel,
+      playerCount,
+      maxPlayers: 8,
+      joinable: Boolean(raw.joinable) && playerCount < 8 && status !== 'playing',
+      updatedAt: Date.now(),
+    };
+  }
+
   private cleanupP2p(): void {
+    this.connectSeq += 1;
     for (const conn of this.memberConns.values()) {
       try {
         conn.close();
@@ -415,6 +466,9 @@ export class MainHubClient {
     }
     this.memberConns.clear();
     this.memberChatLastAt.clear();
+    this.memberScoreLastAt.clear();
+    this.memberRateBuckets.clear();
+    this.roomOwnerByCode.clear();
     if (this.leaderConn) {
       try {
         this.leaderConn.close();
@@ -438,11 +492,12 @@ export class MainHubClient {
     if (this.destroyed) return;
     this.clearTimers();
     this.cleanupP2p();
+    const mySeq = this.connectSeq;
     this.onStatus('connecting');
 
     try {
       const { Peer: PeerCtor } = await import('peerjs');
-      if (this.destroyed) return;
+      if (this.destroyed || this.connectSeq !== mySeq) return;
 
       // 嘗試成為大廳中樞主控（若已有人擔任，會觸發 unavailable-id 並無縫轉為成員連線！）
       const peer = new PeerCtor(HUB_LEADER_PEER_ID, {
@@ -453,7 +508,7 @@ export class MainHubClient {
       this.peer = peer;
 
       peer.on('open', () => {
-        if (this.destroyed || this.peer !== peer) return;
+        if (this.destroyed || this.connectSeq !== mySeq || this.peer !== peer) return;
         this.p2pRole = 'leader';
         this.onStatus('connected');
 
@@ -469,6 +524,7 @@ export class MainHubClient {
         }
         if (this.myHostedRoom) {
           this.leaderRooms.set(this.myHostedRoom.code, { ...this.myHostedRoom, updatedAt: now });
+          this.roomOwnerByCode.set(this.myHostedRoom.code, 'self');
         }
         this.broadcastLeaderHub();
 
@@ -480,6 +536,7 @@ export class MainHubClient {
             if (code === this.myHostedRoom?.code) continue;
             if (item.updatedAt < cutoff) {
               this.leaderRooms.delete(code);
+              this.roomOwnerByCode.delete(code);
               changed = true;
             }
           }
@@ -488,6 +545,14 @@ export class MainHubClient {
       });
 
       peer.on('connection', (conn) => {
+        if (this.destroyed || this.connectSeq !== mySeq) {
+          try {
+            conn.close();
+          } catch {
+            // ignore
+          }
+          return;
+        }
         const mid = uid('hm');
         this.memberConns.set(mid, conn);
 
@@ -496,14 +561,16 @@ export class MainHubClient {
         });
 
         conn.on('data', (raw) => {
-          if (!raw || typeof raw !== 'object') return;
+          if (this.connectSeq !== mySeq || !raw || typeof raw !== 'object') return;
+          if (!this.allowMemberMessage(mid)) return;
+
           const msg = raw as HubWireMessage;
           if (msg.type === 'hub_hello') {
             if (Array.isArray(msg.entries) && msg.entries.length > 0) {
               this.ensureFreshDate();
               this.leaderLeaderboard = mergeDailyLeaderboard(
                 this.leaderLeaderboard,
-                msg.entries.slice(0, 20),
+                msg.entries.slice(0, 12),
                 this.dateKey,
               );
               saveLocalDailyLeaderboard(this.dateKey, this.leaderLeaderboard);
@@ -512,28 +579,36 @@ export class MainHubClient {
           } else if (msg.type === 'hub_chat') {
             this.leaderHandleChat(mid, msg.senderName, msg.text, msg.characterId);
           } else if (msg.type === 'hub_submit_scores' && Array.isArray(msg.entries)) {
+            const now = Date.now();
+            if (now - (this.memberScoreLastAt.get(mid) ?? 0) < HUB_SCORE_COOLDOWN_MS) return;
+            this.memberScoreLastAt.set(mid, now);
             this.ensureFreshDate();
             this.leaderLeaderboard = mergeDailyLeaderboard(
               this.leaderLeaderboard,
-              msg.entries.slice(0, 12),
+              msg.entries.slice(0, 8),
               this.dateKey,
             );
             saveLocalDailyLeaderboard(this.dateKey, this.leaderLeaderboard);
             this.broadcastLeaderHub();
           } else if (msg.type === 'hub_publish_room' && msg.item) {
-            const validCode = sanitizeRoomCode(msg.item.code);
-            if (!validCode) return;
-            this.leaderRooms.set(validCode, {
-              ...msg.item,
-              code: validCode,
-              hostName: sanitizeName(msg.item.hostName, '房主'),
-              hostCharacterId: sanitizeCharacterId(msg.item.hostCharacterId, 'moses'),
-              updatedAt: Date.now(),
-            });
+            const cleanItem = this.sanitizePublishedRoom(msg.item);
+            if (!cleanItem) return;
+            const existingOwner = this.roomOwnerByCode.get(cleanItem.code);
+            // 防劫持：只允許原發佈者（或接棒後尚無主人的快取房）更新該房號
+            if (existingOwner && existingOwner !== mid) return;
+            if (!this.leaderRooms.has(cleanItem.code) && this.leaderRooms.size >= MAX_HUB_ROOMS) {
+              return;
+            }
+            this.roomOwnerByCode.set(cleanItem.code, mid);
+            this.leaderRooms.set(cleanItem.code, cleanItem);
             this.broadcastLeaderHub();
           } else if (msg.type === 'hub_remove_room') {
             const validCode = sanitizeRoomCode(msg.code);
-            if (validCode && this.leaderRooms.delete(validCode)) {
+            if (!validCode) return;
+            const owner = this.roomOwnerByCode.get(validCode);
+            if (owner && owner !== mid) return;
+            this.roomOwnerByCode.delete(validCode);
+            if (this.leaderRooms.delete(validCode)) {
               this.broadcastLeaderHub();
             }
           }
@@ -542,12 +617,21 @@ export class MainHubClient {
         conn.on('close', () => {
           this.memberConns.delete(mid);
           this.memberChatLastAt.delete(mid);
+          this.memberScoreLastAt.delete(mid);
+          this.memberRateBuckets.delete(mid);
+          // 房主離線時立即清除其公開房間，避免 45 秒幽靈房間殘留
+          for (const [code, owner] of this.roomOwnerByCode.entries()) {
+            if (owner === mid) {
+              this.roomOwnerByCode.delete(code);
+              this.leaderRooms.delete(code);
+            }
+          }
           this.broadcastLeaderHub();
         });
       });
 
       peer.on('disconnected', () => {
-        if (this.peer === peer && !peer.destroyed && !this.destroyed) {
+        if (this.connectSeq === mySeq && this.peer === peer && !peer.destroyed && !this.destroyed) {
           try {
             peer.reconnect();
           } catch {
@@ -557,7 +641,7 @@ export class MainHubClient {
       });
 
       peer.on('error', (err) => {
-        if (this.destroyed || this.peer !== peer) return;
+        if (this.destroyed || this.connectSeq !== mySeq || this.peer !== peer) return;
         const errType = (err as { type?: string })?.type;
         if (errType === 'unavailable-id') {
           // 已有大廳主控在線 → 轉為成員直接連上主控！
@@ -568,19 +652,22 @@ export class MainHubClient {
         }
       });
     } catch {
-      this.onStatus('offline');
+      if (this.connectSeq === mySeq) {
+        this.onStatus('offline');
+      }
     }
   }
 
   private async connectAsP2pMember(): Promise<void> {
     if (this.destroyed) return;
     this.cleanupP2p();
+    const mySeq = this.connectSeq;
     this.p2pRole = 'member';
     this.onStatus('connecting');
 
     try {
       const { Peer: PeerCtor } = await import('peerjs');
-      if (this.destroyed) return;
+      if (this.destroyed || this.connectSeq !== mySeq) return;
 
       const peer = new PeerCtor(uid('bsphub'), {
         debug: 0,
@@ -590,13 +677,13 @@ export class MainHubClient {
       this.peer = peer;
 
       const handshakeTimeout = window.setTimeout(() => {
-        if (!this.leaderConn?.open && !this.destroyed) {
+        if (this.connectSeq === mySeq && !this.leaderConn?.open && !this.destroyed) {
           this.scheduleHubReconnect(500);
         }
       }, 7000);
 
       peer.on('open', () => {
-        if (this.destroyed || this.peer !== peer) return;
+        if (this.destroyed || this.connectSeq !== mySeq || this.peer !== peer) return;
         const conn = peer.connect(HUB_LEADER_PEER_ID, {
           reliable: true,
           serialization: 'json',
@@ -604,13 +691,14 @@ export class MainHubClient {
         this.leaderConn = conn;
 
         conn.on('open', () => {
+          if (this.connectSeq !== mySeq) return;
           window.clearTimeout(handshakeTimeout);
           this.onStatus('connected');
           this.ensureFreshDate();
           try {
             conn.send({
               type: 'hub_hello',
-              entries: this.leaderLeaderboard.slice(0, 20),
+              entries: this.leaderLeaderboard.slice(0, 12),
             } satisfies HubWireMessage);
             if (this.myHostedRoom) {
               conn.send({
@@ -624,7 +712,7 @@ export class MainHubClient {
         });
 
         conn.on('data', (raw) => {
-          if (!raw || typeof raw !== 'object') return;
+          if (this.connectSeq !== mySeq || !raw || typeof raw !== 'object') return;
           const msg = raw as HubWireMessage;
           if (msg.type === 'hub_state' && msg.hub) {
             this.ensureFreshDate();
@@ -647,7 +735,7 @@ export class MainHubClient {
 
         conn.on('close', () => {
           window.clearTimeout(handshakeTimeout);
-          if (!this.destroyed) {
+          if (!this.destroyed && this.connectSeq === mySeq) {
             // 主控離線，隨機微延遲後重新競選／接棒，保留聊天室與房間清單！
             this.onStatus('connecting');
             this.scheduleHubReconnect(350 + Math.floor(Math.random() * 850));
@@ -656,7 +744,7 @@ export class MainHubClient {
 
         conn.on('error', () => {
           window.clearTimeout(handshakeTimeout);
-          if (!this.destroyed) {
+          if (!this.destroyed && this.connectSeq === mySeq) {
             this.scheduleHubReconnect(900);
           }
         });
@@ -664,7 +752,7 @@ export class MainHubClient {
 
       peer.on('error', () => {
         window.clearTimeout(handshakeTimeout);
-        if (!this.destroyed) {
+        if (!this.destroyed && this.connectSeq === mySeq) {
           this.scheduleHubReconnect(1400);
         }
       });

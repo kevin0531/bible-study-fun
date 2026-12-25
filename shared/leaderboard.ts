@@ -7,6 +7,7 @@ import type {
 import { sanitizeCharacterId, sanitizeName } from './sanitize.ts';
 
 export const MAX_DAILY_SCORE = 9999;
+export const MAX_MINIGAME_DAILY_SCORE = 6000;
 export const DAILY_LEADERBOARD_TOP_LIMIT = 6;
 
 const GAME_LABEL_MAP: Record<MiniGameId, string> = {
@@ -76,17 +77,19 @@ export function sanitizeLeaderboardEntry(
   const obj = raw as Record<string, unknown>;
   if (obj.dateKey !== todayKey) return null;
 
-  const rawScore = Number(obj.score);
-  if (!Number.isFinite(rawScore)) return null;
-  const score = Math.min(MAX_DAILY_SCORE, Math.floor(rawScore));
-  if (score <= 0) return null;
-
   const sourceId =
     typeof obj.sourceId === 'string' && ALLOWED_SOURCE_IDS.has(obj.sourceId)
       ? obj.sourceId
       : 'trait-link-match';
 
   const category: LeaderboardCategory = sourceId === 'board' ? 'board' : 'minigame';
+  const maxAllowed = category === 'board' ? MAX_DAILY_SCORE : MAX_MINIGAME_DAILY_SCORE;
+
+  const rawScore = Number(obj.score);
+  if (!Number.isFinite(rawScore)) return null;
+  const score = Math.min(maxAllowed, Math.floor(rawScore));
+  if (score <= 0) return null;
+
   const sourceLabel =
     category === 'board'
       ? '聖光旅途大富翁'

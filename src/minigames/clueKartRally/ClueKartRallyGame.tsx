@@ -84,7 +84,7 @@ export const ClueKartRallyGame: React.FC<MiniGameComponentProps> = ({
       !incomingDisruption.blockedByShield &&
       incomingDisruption.kind === 'bubble_shuffle'
     ) {
-      setOptionsOrder((prev) => [...prev].sort(() => Math.random() - 0.5));
+      setOptionsOrder((prev) => seededShuffle(prev, Math.random));
     }
   }, [incomingDisruption]);
 

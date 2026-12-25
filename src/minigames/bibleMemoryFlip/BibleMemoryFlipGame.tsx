@@ -131,6 +131,20 @@ export const BibleMemoryFlipGame: React.FC<MiniGameComponentProps> = ({
     }
   }, [incomingDisruption, matchedPairIds]);
 
+  // Buff 到期後準時清除 UI 標籤
+  useEffect(() => {
+    const nextExpiry = [doubleUntil, harvestUntil]
+      .filter((ts) => ts > Date.now())
+      .sort((a, b) => a - b)[0];
+    if (!nextExpiry) return;
+    const t = window.setTimeout(() => {
+      const nowTs = Date.now();
+      if (doubleUntil && doubleUntil <= nowTs) setDoubleUntil(0);
+      if (harvestUntil && harvestUntil <= nowTs) setHarvestUntil(0);
+    }, Math.max(60, nextExpiry - Date.now() + 30));
+    return () => window.clearTimeout(t);
+  }, [doubleUntil, harvestUntil]);
+
   const now = Date.now();
   const activeBuffLabel = peekAll
     ? '👀 全場透視中'

@@ -115,6 +115,7 @@ export function App() {
         publishedCodeRef.current = null;
       }
       hubClient.disconnect();
+      clientRef.current?.disconnect();
     };
     window.addEventListener('beforeunload', handlePageExit);
 
@@ -182,6 +183,17 @@ export function App() {
     if (entries.length > 0) {
       hubRef.current?.submitScores(entries);
     }
+
+    if (room.phase === 'party_finished') {
+      const me = room.players.find((p) => p.id === myPlayerId);
+      if (me && me.stars > 0) {
+        setProfile((prev) => ({
+          ...prev,
+          totalStarsEarned: prev.totalStarsEarned + me.stars,
+          gamesPlayed: prev.gamesPlayed + 1,
+        }));
+      }
+    }
   }, [room, myPlayerId]);
 
   useEffect(() => {
@@ -203,6 +215,9 @@ export function App() {
       setSetupIntent(null);
     } else if (msg.type === 'room_state') {
       setRoom(msg.room);
+      if (msg.room.phase !== 'minigame_playing') {
+        setIncomingDisruption(null);
+      }
       if (msg.room.phase === 'party_finished') {
         partyAudio.playStarFanfare();
       }

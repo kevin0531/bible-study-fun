@@ -27,6 +27,7 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_ROOMS = 120;
 const MAX_MSGS_PER_SECOND = 35;
 const HUB_CHAT_COOLDOWN_MS = 600;
+const HUB_SCORE_COOLDOWN_MS = 1800;
 const MAX_HUB_CHAT = 60;
 
 function generateRoomCode(existing: Set<string>): string {
@@ -74,6 +75,7 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
   const hubSubscribers = new Set<WebSocket>();
   const socketRates = new WeakMap<WebSocket, RateBucket>();
   const hubChatLastAt = new WeakMap<WebSocket, number>();
+  const hubScoreLastAt = new WeakMap<WebSocket, number>();
   const socketIpHash = new WeakMap<WebSocket, string>();
   let hubChat: HubChatMessage[] = [];
   let hubDateKey = getTodayDateKey();
@@ -215,10 +217,14 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
 
         if (msg.type === 'hub_submit_scores') {
           if (Array.isArray(msg.entries) && msg.entries.length > 0) {
+            const now = Date.now();
+            if (now - (hubScoreLastAt.get(ws) ?? 0) < HUB_SCORE_COOLDOWN_MS) return;
+            hubScoreLastAt.set(ws, now);
             const clientIp = socketIpHash.get(ws);
-            const stamped = msg.entries.slice(0, 12).map((entry) => ({
+            // 安全防偽：強制由伺服器寫入真實 clientIp 雜湊，防止客戶端偽造隨機 ipHash 繞過同 IP 去重
+            const stamped = msg.entries.slice(0, 8).map((entry) => ({
               ...entry,
-              ipHash: entry?.ipHash || clientIp,
+              ipHash: clientIp,
             }));
             recordHubScores(stamped);
             broadcastHubState();

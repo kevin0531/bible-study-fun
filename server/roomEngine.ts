@@ -8,12 +8,13 @@ import {
   mergeDailyLeaderboard,
 } from '../shared/leaderboard.ts';
 import { PartyRoomCore } from '../shared/partyEngine.ts';
-import type {
-  ClientMessage,
-  DailyLeaderboardEntry,
-  HubChatMessage,
-  HubSnapshot,
-  ServerMessage,
+import {
+  type ClientMessage,
+  type DailyLeaderboardEntry,
+  type HubChatMessage,
+  type HubSnapshot,
+  MAX_ACTIVE_ROOMS,
+  type ServerMessage,
 } from '../shared/protocol.ts';
 import { buildRoomDirectoryItem } from '../shared/roomDirectory.ts';
 import {
@@ -24,7 +25,7 @@ import {
 } from '../shared/sanitize.ts';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const MAX_ROOMS = 120;
+const MAX_ROOMS = MAX_ACTIVE_ROOMS;
 const MAX_MSGS_PER_SECOND = 35;
 const HUB_CHAT_COOLDOWN_MS = 600;
 const HUB_SCORE_COOLDOWN_MS = 1800;
@@ -236,7 +237,7 @@ export function attachPartyMultiplayer(httpServer: http.Server) {
           if (rooms.size >= MAX_ROOMS && !socketToSession.has(ws)) {
             safeSend(ws, {
               type: 'error',
-              message: '目前考查班房間已達伺服器上限，請稍後再試！',
+              message: `目前已達公開房間上限（${MAX_ROOMS} 間），請先加入現有房間或稍後再開新房！`,
             });
             return;
           }

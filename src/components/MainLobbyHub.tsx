@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Radio, Send, Sparkles, Users } from 'lucide-react';
-import type { HubSnapshot, RoomDirectoryItem } from '../../shared/protocol';
+import { MAX_ACTIVE_ROOMS, type HubSnapshot, type RoomDirectoryItem } from '../../shared/protocol';
 import { MINI_GAMES_BY_ID } from '../minigames/registry';
 import type { HubStatus } from '../network/hubClient';
 import { partyAudio } from '../utils/audio';
@@ -117,7 +117,9 @@ export const MainLobbyHub: React.FC<MainLobbyHubProps> = ({
                   : '⚪ 本機待命'}
             </span>
           </div>
-          <span className="mini-chip chip-cream">{hub.rooms.length} 間房間</span>
+          <span className="mini-chip chip-cream">
+            {hub.rooms.length} / {MAX_ACTIVE_ROOMS} 間房間
+          </span>
         </div>
 
         {hub.rooms.length === 0 ? (

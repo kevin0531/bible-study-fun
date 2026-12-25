@@ -19,6 +19,7 @@ import {
   BOARD_ROUND_OPTIONS,
   BoardRoundCount,
   HubSnapshot,
+  MAX_ACTIVE_ROOMS,
   MiniGameId,
   PartyMode,
   RoomSnapshot,
@@ -307,6 +308,12 @@ export function App() {
 
   /** 進入多人開房前，一律先請玩家「挑選聖經人物 → 自行輸入暱稱」 */
   const openCreateRoomWizard = (mode: PartyMode, gameId: MiniGameId = 'trait-link-match') => {
+    if (hub.rooms.length >= MAX_ACTIVE_ROOMS) {
+      setErrorToast(
+        `目前已達公開房間上限（${MAX_ACTIVE_ROOMS} 間），歡迎直接在下方「即時房間動態」選角加入現有房間！`,
+      );
+      return;
+    }
     partyAudio.unlock();
     partyAudio.playTap();
     const gameName = MINI_GAMES_BY_ID[gameId]?.shortTitle ?? '聖經小遊戲';
@@ -382,6 +389,12 @@ export function App() {
     client.connect();
 
     if (currentIntent.action === 'create') {
+      if (hub.rooms.length >= MAX_ACTIVE_ROOMS) {
+        setErrorToast(
+          `目前已達公開房間上限（${MAX_ACTIVE_ROOMS} 間），請先加入現有房間或稍後再試！`,
+        );
+        return;
+      }
       client.send({
         type: 'create_room',
         mode: currentIntent.mode ?? 'board',

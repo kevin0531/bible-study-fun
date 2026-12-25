@@ -4,12 +4,13 @@ import {
   hashClientKey,
   mergeDailyLeaderboard,
 } from '../../shared/leaderboard';
-import type {
-  DailyLeaderboardEntry,
-  HubChatMessage,
-  HubSnapshot,
-  RoomDirectoryItem,
-  ServerMessage,
+import {
+  type DailyLeaderboardEntry,
+  type HubChatMessage,
+  type HubSnapshot,
+  MAX_ACTIVE_ROOMS,
+  type RoomDirectoryItem,
+  type ServerMessage,
 } from '../../shared/protocol';
 import {
   sanitizeCharacterId,
@@ -23,7 +24,7 @@ import type { CharacterId } from '../data/characters';
 
 const HUB_LEADER_PEER_ID = 'bsp-jw-v1-MAIN-HUB';
 const MAX_HUB_CHAT = 60;
-const MAX_HUB_ROOMS = 80;
+const MAX_HUB_ROOMS = MAX_ACTIVE_ROOMS;
 const MAX_HUB_MSGS_PER_SEC = 18;
 const HUB_CHAT_COOLDOWN_MS = 600;
 const HUB_SCORE_COOLDOWN_MS = 1500;
@@ -518,7 +519,11 @@ export class MainHubClient {
         }
         const now = Date.now();
         for (const r of this.lastSnapshot.rooms) {
-          if (now - r.updatedAt < STALE_ROOM_TTL_MS && !this.leaderRooms.has(r.code)) {
+          if (
+            now - r.updatedAt < STALE_ROOM_TTL_MS &&
+            !this.leaderRooms.has(r.code) &&
+            this.leaderRooms.size < MAX_HUB_ROOMS
+          ) {
             this.leaderRooms.set(r.code, r);
           }
         }

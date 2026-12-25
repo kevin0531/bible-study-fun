@@ -32,6 +32,9 @@ export type DisruptionKind = 'scroll_peek' | 'bubble_shuffle' | 'harp_notes';
 export const BOARD_ROUND_OPTIONS = [3, 5] as const;
 export type BoardRoundCount = (typeof BOARD_ROUND_OPTIONS)[number];
 
+/** 全平台同時開啟的公開多人房間上限 */
+export const MAX_ACTIVE_ROOMS = 5;
+
 export interface PlayerState {
   id: string;
   name: string;

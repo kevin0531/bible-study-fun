@@ -3656,3 +3656,278 @@
 .spin-icon {
   animation: spinAnim 0.9s linear infinite;
 }
+
+/* =========================================================
+   聖經人物 5×5 拼圖賽（Bible Jigsaw 5×5）
+   ========================================================= */
+.jigsaw-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jigsaw-race-strip {
+  padding: 10px 12px;
+}
+
+.jigsaw-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fffdf6;
+}
+
+.jigsaw-thumb-btn {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink-primary);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: #eef6ff;
+}
+
+.jigsaw-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jigsaw-thumb-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(22, 50, 79, 0.82);
+  color: #ffe082;
+  font-size: 0.66rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.jigsaw-meta-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jigsaw-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.jigsaw-title-row strong {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+}
+
+.jigsaw-meta-info p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.jigsaw-helper-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.jigsaw-board-frame {
+  position: relative;
+  width: min(100%, 440px);
+  margin: 0 auto;
+  border: 3.5px solid var(--ink-primary);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #16324f;
+  box-shadow: 0 5px 0 var(--ink-primary);
+}
+
+.jigsaw-grid-5x5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 3px;
+  padding: 3px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #16324f;
+  transition: gap 0.35s ease, padding 0.35s ease;
+}
+
+.jigsaw-grid-5x5.is-completed {
+  gap: 0;
+  padding: 0;
+}
+
+.jigsaw-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-radius 0.35s ease;
+}
+
+.jigsaw-grid-5x5.is-completed .jigsaw-tile {
+  border-radius: 0;
+  cursor: default;
+}
+
+.jigsaw-tile:hover:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: inset 0 0 0 2.5px #ffffff;
+}
+
+.jigsaw-tile.is-selected {
+  z-index: 3;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3.5px #ffd15c, 0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+.jigsaw-tile.is-locked {
+  cursor: default;
+  box-shadow: inset 0 0 0 2px rgba(43, 182, 115, 0.85);
+}
+
+@keyframes jigsawSnapPop {
+  0% {
+    transform: scale(1.12);
+    filter: brightness(1.22);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.jigsaw-tile.is-just-locked {
+  animation: jigsawSnapPop 0.38s ease-out;
+}
+
+.jigsaw-num-badge {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(22, 50, 79, 0.86);
+  color: #ffe082;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffe082;
+  pointer-events: none;
+}
+
+.jigsaw-lock-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #1e9e6b;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  pointer-events: none;
+}
+
+.jigsaw-peek-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding: 0;
+  border: 0;
+  background: rgba(22, 50, 79, 0.9);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.jigsaw-peek-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jigsaw-peek-overlay span {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(22, 50, 79, 0.9);
+  color: #ffe082;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.jigsaw-complete-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #e8f9ff 0%, #fff7d6 100%);
+}
+
+.jigsaw-complete-card strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.jigsaw-complete-card span {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 600px) {
+  .jigsaw-preview-bar {
+    flex-wrap: wrap;
+  }
+
+  .jigsaw-helper-btns {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .jigsaw-helper-btns .party-btn {
+    flex: 1;
+  }
+}

@@ -4,6 +4,7 @@ export type MiniGameId =
   | 'trait-link-match'
   | 'bible-memory-flip'
   | 'ark-builders'
+  | 'bible-jigsaw-5x5'
   | 'clue-kart-rally'
   | 'scroll-rush-sorter'
   | 'timeline-express';
@@ -12,6 +13,7 @@ export const MINI_GAME_IDS: MiniGameId[] = [
   'trait-link-match',
   'bible-memory-flip',
   'ark-builders',
+  'bible-jigsaw-5x5',
   'clue-kart-rally',
   'scroll-rush-sorter',
   'timeline-express',

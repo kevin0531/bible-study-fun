@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF9E5E"/>
+      <stop offset="42%" stop-color="#FFD57E"/>
+      <stop offset="100%" stop-color="#FFF5CC"/>
+    </linearGradient>
+    <linearGradient id="seaL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#189AB4"/>
+      <stop offset="55%" stop-color="#0E6BA8"/>
+      <stop offset="100%" stop-color="#0A3F6E"/>
+    </linearGradient>
+    <linearGradient id="seaR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22B8CF"/>
+      <stop offset="55%" stop-color="#1177B8"/>
+      <stop offset="100%" stop-color="#0B4373"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7DC94"/>
+      <stop offset="100%" stop-color="#D9A052"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm Sunrise Sky -->
+  <rect width="600" height="600" fill="url(#sky)"/>
+  <!-- Radiant Sun & Rays -->
+  <g opacity="0.32" fill="#FFFDF0">
+    <polygon points="300,150 60,0 130,0"/>
+    <polygon points="300,150 220,0 280,0"/>
+    <polygon points="300,150 320,0 385,0"/>
+    <polygon points="300,150 470,0 540,0"/>
+  </g>
+  <circle cx="300" cy="145" r="64" fill="#FFF2A8" stroke="#E08E1B" stroke-width="4"/>
+  <circle cx="300" cy="145" r="44" fill="#FFCE4B"/>
+
+  <!-- Storybook Clouds -->
+  <g fill="#FFFDF7" stroke="#D98B45" stroke-width="3">
+    <path d="M35,88 Q52,60 85,72 Q105,50 138,68 Q162,65 166,88 Q174,104 148,106 L52,106 Q28,104 35,88 Z"/>
+    <path d="M430,78 Q452,48 486,62 Q512,42 544,64 Q568,64 568,86 Q572,102 545,104 L446,104 Q422,100 430,78 Z"/>
+  </g>
+  <!-- Distant Flying Seabirds -->
+  <g fill="none" stroke="#8C4B20" stroke-width="3.2" stroke-linecap="round">
+    <path d="M192,66 Q202,55 212,66 Q222,55 232,66"/>
+    <path d="M372,56 Q380,47 388,56 Q396,47 404,56"/>
+    <path d="M412,118 Q419,111 426,118 Q433,111 440,118"/>
+  </g>
+
+  <!-- Distant Golden Shore & Palm Silhouette -->
+  <path d="M0,260 Q140,222 300,248 Q460,222 600,258 L600,320 L0,320 Z" fill="#E6B667" stroke="#8F5A24" stroke-width="3"/>
+  <g fill="#3E8E5A" stroke="#16324F" stroke-width="2.5">
+    <rect x="44" y="182" width="12" height="72" rx="4" fill="#8C5629"/>
+    <path d="M50,184 Q15,168 10,192 Q32,190 50,192 Z"/>
+    <path d="M50,184 Q24,150 56,144 Q58,166 50,184 Z"/>
+    <path d="M50,184 Q88,154 96,184 Q72,188 50,184 Z"/>
+    <rect x="536" y="188" width="12" height="66" rx="4" fill="#8C5629"/>
+    <path d="M542,190 Q506,166 498,194 Q520,194 542,190 Z"/>
+    <path d="M542,190 Q542,152 574,158 Q562,178 542,190 Z"/>
+    <path d="M542,190 Q580,174 590,200 Q568,200 542,190 Z"/>
+  </g>
+
+  <!-- Parted Dry Sandy Path in Center -->
+  <polygon points="245,244 355,244 452,600 148,600" fill="url(#sand)" stroke="#8F5A24" stroke-width="3"/>
+  <g fill="#C98A3A" opacity="0.5">
+    <ellipse cx="268" cy="542" rx="22" ry="8"/>
+    <ellipse cx="348" cy="566" rx="26" ry="9"/>
+    <ellipse cx="298" cy="494" rx="18" ry="6"/>
+    <circle cx="222" cy="575" r="7" fill="#E87A5D"/>
+    <circle cx="384" cy="534" r="6" fill="#F29E4C"/>
+  </g>
+
+  <!-- Left Parted Red Sea Wall -->
+  <path d="M0,195 Q68,168 128,198 Q182,178 232,222 Q204,350 180,600 L0,600 Z" fill="url(#seaL)" stroke="#0B3B5E" stroke-width="4"/>
+  <!-- Left Foam Crest -->
+  <path d="M0,195 Q68,168 128,198 Q182,178 232,222 Q220,248 202,240 Q162,212 118,224 Q60,196 0,218 Z" fill="#DDF7FF" stroke="#189AB4" stroke-width="3"/>
+  <!-- Left Underwater Fish & Coral -->
+  <g>
+    <path d="M24,600 L24,522 Q40,492 56,522 L56,600 Z" fill="#FF7B6B" stroke="#16324F" stroke-width="3"/>
+    <path d="M72,600 L72,542 Q88,518 104,544 L104,600 Z" fill="#FFB347" stroke="#16324F" stroke-width="3"/>
+    <path d="M120,600 Q128,548 148,554 Q142,580 152,600 Z" fill="#52C488" stroke="#16324F" stroke-width="3"/>
+    <!-- Fish 1 -->
+    <ellipse cx="88" cy="336" rx="24" ry="13" fill="#FFD15C" stroke="#16324F" stroke-width="3"/>
+    <polygon points="64,336 46,324 46,348" fill="#FF9F43" stroke="#16324F" stroke-width="3"/>
+    <circle cx="99" cy="333" r="3" fill="#16324F"/>
+    <!-- Fish 2 -->
+    <ellipse cx="136" cy="436" rx="20" ry="11" fill="#FF8C69" stroke="#16324F" stroke-width="3"/>
+    <polygon points="116,436 102,426 102,446" fill="#FF6B6B" stroke="#16324F" stroke-width="3"/>
+    <circle cx="145" cy="434" r="2.8" fill="#16324F"/>
+    <!-- Bubbles -->
+    <circle cx="48" cy="285" r="8" fill="#E0FBFF" opacity="0.8"/>
+    <circle cx="62" cy="264" r="5" fill="#E0FBFF" opacity="0.8"/>
+    <circle cx="152" cy="368" r="7" fill="#E0FBFF" opacity="0.8"/>
+  </g>
+
+  <!-- Right Parted Red Sea Wall -->
+  <path d="M600,192 Q532,166 472,198 Q418,178 368,222 Q396,350 420,600 L600,600 Z" fill="url(#seaR)" stroke="#0B3B5E" stroke-width="4"/>
+  <!-- Right Foam Crest -->
+  <path d="M600,192 Q532,166 472,198 Q418,178 368,222 Q380,248 398,240 Q438,212 482,224 Q540,196 600,218 Z" fill="#DDF7FF" stroke="#189AB4" stroke-width="3"/>
+  <!-- Right Underwater Fish & Coral -->
+  <g>
+    <path d="M542,600 L542,516 Q560,486 578,518 L578,600 Z" fill="#FF85A1" stroke="#16324F" stroke-width="3"/>
+    <path d="M492,600 L492,540 Q510,516 526,544 L526,600 Z" fill="#6BCB77" stroke="#16324F" stroke-width="3"/>
+    <path d="M446,600 Q456,554 476,560 Q468,582 478,600 Z" fill="#FFD15C" stroke="#16324F" stroke-width="3"/>
+    <!-- Fish 3 -->
+    <ellipse cx="512" cy="328" rx="24" ry="13" fill="#FF9F43" stroke="#16324F" stroke-width="3"/>
+    <polygon points="536,328 554,316 554,340" fill="#FF6B6B" stroke="#16324F" stroke-width="3"/>
+    <circle cx="501" cy="325" r="3" fill="#16324F"/>
+    <!-- Fish 4 -->
+    <ellipse cx="468" cy="442" rx="20" ry="11" fill="#A8E6CF" stroke="#16324F" stroke-width="3"/>
+    <polygon points="488,442 502,432 502,452" fill="#56CFE1" stroke="#16324F" stroke-width="3"/>
+    <circle cx="458" cy="439" r="2.8" fill="#16324F"/>
+    <!-- Starfish -->
+    <polygon points="550,418 556,432 570,434 559,444 562,458 550,451 538,458 541,444 530,434 544,432" fill="#FF6B6B" stroke="#16324F" stroke-width="2.5"/>
+  </g>
+
+  <!-- Moses Standing Center-Foreground Raising Shepherd Staff -->
+  <g>
+    <!-- Wooden Staff with Golden Glow -->
+    <circle cx="384" cy="244" r="28" fill="#FFF4B8" opacity="0.72"/>
+    <path d="M384,234 L384,530" stroke="#7A4419" stroke-width="11" stroke-linecap="round"/>
+    <path d="M384,238 Q384,212 404,214 Q418,216 414,234" fill="none" stroke="#7A4419" stroke-width="10" stroke-linecap="round"/>
+    <!-- Royal Blue Cloak -->
+    <path d="M236,356 Q300,322 364,356 L386,528 Q300,548 214,528 Z" fill="#1C6DD0" stroke="#16324F" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Cream Inner Tunic -->
+    <path d="M264,354 L336,354 L344,526 L256,526 Z" fill="#FFF4DB" stroke="#16324F" stroke-width="4"/>
+    <!-- Gold Sash -->
+    <rect x="255" y="424" width="90" height="22" rx="6" fill="#F5A623" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Raised Right Arm holding Staff -->
+    <path d="M342,366 Q372,334 384,306" fill="none" stroke="#1C6DD0" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="384" cy="304" r="13" fill="#F2BE8C" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Left Arm Open -->
+    <path d="M258,366 Q226,388 214,412" fill="none" stroke="#1C6DD0" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="212" cy="414" r="12" fill="#F2BE8C" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Head & Headscarf -->
+    <path d="M254,284 Q300,242 346,284 L354,344 Q300,356 246,344 Z" fill="#2A7CE2" stroke="#16324F" stroke-width="4"/>
+    <path d="M262,276 Q300,262 338,276" fill="none" stroke="#FFD15C" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="300" cy="306" r="35" fill="#F2BE8C" stroke="#16324F" stroke-width="4"/>
+    <!-- Flowing White-Silver Beard -->
+    <path d="M268,314 Q300,378 332,314 Q316,326 300,324 Q284,326 268,314 Z" fill="#E8EEF5" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Kind Smiling Face -->
+    <circle cx="288" cy="298" r="4.5" fill="#16324F"/>
+    <circle cx="312" cy="298" r="4.5" fill="#16324F"/>
+    <path d="M291,312 Q300,320 309,312" fill="none" stroke="#16324F" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

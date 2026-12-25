@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="dvsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5B4B8A"/>
+      <stop offset="45%" stop-color="#F29E74"/>
+      <stop offset="100%" stop-color="#FFE699"/>
+    </linearGradient>
+    <linearGradient id="dvhill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76C065"/>
+      <stop offset="100%" stop-color="#3E8E4E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Golden Twilight Sky -->
+  <rect width="600" height="600" fill="url(#dvsky)"/>
+  <!-- Twilight Stars & Crescent Moon -->
+  <g fill="#FFF9CC">
+    <circle cx="88" cy="54" r="5"/>
+    <circle cx="174" cy="38" r="4"/>
+    <circle cx="294" cy="48" r="5"/>
+    <circle cx="422" cy="42" r="4.5"/>
+    <circle cx="524" cy="68" r="5"/>
+  </g>
+  <circle cx="468" cy="142" r="44" fill="#FFD15C" stroke="#E08E1B" stroke-width="4"/>
+
+  <!-- Distant Bethlehem Hillside Village -->
+  <path d="M290,320 Q450,230 600,290 L600,380 L290,380 Z" fill="#89B87A" stroke="#16324F" stroke-width="3"/>
+  <g fill="#FFF4D8" stroke="#16324F" stroke-width="3">
+    <rect x="444" y="220" width="44" height="40"/>
+    <path d="M444,220 Q466,198 488,220 Z" fill="#E39D68"/>
+    <rect x="498" y="232" width="42" height="36"/>
+    <rect x="546" y="244" width="38" height="32"/>
+  </g>
+
+  <!-- Left Olive & Cypress Trees -->
+  <g>
+    <path d="M62,360 L62,214" stroke="#7A4924" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="62" cy="186" rx="56" ry="44" fill="#4E9F5D" stroke="#16324F" stroke-width="4"/>
+    <ellipse cx="98" cy="212" rx="40" ry="30" fill="#68B872" stroke="#16324F" stroke-width="3.5"/>
+    <path d="M154,320 Q170,170 186,320 Z" fill="#2E6F4E" stroke="#16324F" stroke-width="3.5"/>
+  </g>
+
+  <!-- Lush Rolling Hills -->
+  <path d="M0,336 Q180,276 360,338 Q480,308 600,342 L600,600 L0,600 Z" fill="url(#dvhill)" stroke="#16324F" stroke-width="4"/>
+
+  <!-- Quiet Sparkling Stream -->
+  <path d="M0,492 Q150,468 270,510 Q420,554 600,486 L600,600 L0,600 Z" fill="#5BC0EB" stroke="#16324F" stroke-width="4"/>
+  <path d="M36,536 Q140,516 244,544 T480,536" fill="none" stroke="#DCF6FF" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Wildflowers in Foreground -->
+  <g>
+    <circle cx="62" cy="436" r="9" fill="#FF6B6B" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="94" cy="452" r="8" fill="#FFD15C" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="526" cy="442" r="9" fill="#FF85A1" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="556" cy="422" r="8" fill="#FFF2A8" stroke="#16324F" stroke-width="2.5"/>
+  </g>
+
+  <!-- Fluffy White Sheep Left & Right -->
+  <g transform="translate(122, 412)">
+    <ellipse cx="0" cy="0" rx="44" ry="28" fill="#FFFFFF" stroke="#16324F" stroke-width="3.5"/>
+    <circle cx="-22" cy="-14" r="18" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/>
+    <circle cx="14" cy="-16" r="20" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/>
+    <circle cx="38" cy="-4" r="16" fill="#4A3F35" stroke="#16324F" stroke-width="3"/>
+    <circle cx="43" cy="-6" r="2.8" fill="#FFFFFF"/>
+    <line x1="-22" y1="22" x2="-22" y2="42" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+    <line x1="16" y1="22" x2="16" y2="42" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(476, 404)">
+    <ellipse cx="0" cy="0" rx="42" ry="26" fill="#FFFFFF" stroke="#16324F" stroke-width="3.5"/>
+    <circle cx="20" cy="-14" r="18" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/>
+    <circle cx="-14" cy="-15" r="19" fill="#FFFFFF" stroke="#16324F" stroke-width="3"/>
+    <circle cx="-38" cy="-4" r="16" fill="#4A3F35" stroke="#16324F" stroke-width="3"/>
+    <circle cx="-43" cy="-6" r="2.8" fill="#FFFFFF"/>
+    <line x1="-16" y1="20" x2="-16" y2="40" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+    <line x1="20" y1="20" x2="20" y2="40" stroke="#4A3F35" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Mossy Rock + Young Shepherd David Playing Golden Harp -->
+  <ellipse cx="300" cy="466" rx="92" ry="42" fill="#A69B8D" stroke="#16324F" stroke-width="4"/>
+  <g>
+    <!-- Tunic -->
+    <path d="M236,336 Q280,312 324,336 L338,448 Q280,464 222,448 Z" fill="#C94A4A" stroke="#16324F" stroke-width="4.5"/>
+    <path d="M250,336 L310,336 L314,448 L246,448 Z" fill="#F2B84B" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Head & Curly Auburn Hair -->
+    <circle cx="280" cy="278" r="34" fill="#F5C494" stroke="#16324F" stroke-width="4"/>
+    <path d="M244,274 Q244,234 280,234 Q316,234 316,274 Q304,254 280,256 Q258,254 244,274 Z" fill="#7D3C24" stroke="#16324F" stroke-width="3.5"/>
+    <circle cx="270" cy="274" r="4" fill="#16324F"/>
+    <circle cx="292" cy="274" r="4" fill="#16324F"/>
+    <path d="M272,290 Q281,298 290,290" fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Ornate Golden Wooden Harp -->
+    <g transform="translate(332, 312)">
+      <path d="M0,126 L0,16 Q42,-8 64,28 Q42,78 0,126 Z" fill="none" stroke="#D98200" stroke-width="10" stroke-linejoin="round"/>
+      <line x1="14" y1="22" x2="14" y2="112" stroke="#FFF4B8" stroke-width="3"/>
+      <line x1="28" y1="18" x2="28" y2="96" stroke="#FFF4B8" stroke-width="3"/>
+      <line x1="42" y1="22" x2="42" y2="74" stroke="#FFF4B8" stroke-width="3"/>
+    </g>
+    <!-- Floating Golden Musical Notes -->
+    <g fill="#FFE066" stroke="#16324F" stroke-width="2.5">
+      <circle cx="386" cy="244" r="9"/>
+      <line x1="394" y1="244" x2="394" y2="206" stroke="#16324F" stroke-width="4"/>
+      <circle cx="424" cy="212" r="8"/>
+      <line x1="431" y1="212" x2="431" y2="178" stroke="#16324F" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ const GAME_SHORT_LABEL: Record<MiniGameId, string> = {
   'trait-link-match': '特徵連連看',
   'bible-memory-flip': '記憶翻翻樂',
   'ark-builders': '同心建方舟',
+  'bible-jigsaw-5x5': '5×5 拼圖賽',
   'clue-kart-rally': '線索競速',
   'scroll-rush-sorter': '66 卷快分類',
   'timeline-express': '故事排排站',

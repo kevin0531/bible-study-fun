@@ -1,5 +1,6 @@
 import type { MiniGameId } from '../../shared/protocol';
 import { ArkBuildersGame } from './arkBuilders/ArkBuildersGame';
+import { BibleJigsawGame } from './bibleJigsaw/BibleJigsawGame';
 import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
 import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
 import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
@@ -44,12 +45,25 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     shortTitle: '同心建方舟',
     subtitle: '依創世記藍圖選材施工，再迎接成對可愛動物登上方舟！',
     icon: '⛵',
-    badge: '新登場・協力',
+    badge: '人氣協力',
     durationSec: 50,
     bibleFocus: '創世記 6～9 章方舟建造與彩虹之約',
     accentColor: '#C86D2D',
     howToPlay: '依序答對上帝給挪亞的建造藍圖，並點選兩隻相同動物送牠們成對登船，集齊 8 個階段就能點亮彩虹完工！',
     Component: ArkBuildersGame,
+  },
+  {
+    id: 'bible-jigsaw-5x5',
+    title: '聖經人物 5×5 拼圖賽',
+    shortTitle: '5×5 拼圖賽',
+    subtitle: '隨機抽出聖經人物繪本大圖，點兩塊對調歸位鎖定比速度！',
+    icon: '🧩',
+    badge: '新登場・5×5',
+    durationSec: 90,
+    bibleFocus: '6 幅聖經人物故事大圖＋台灣手語延伸連結',
+    accentColor: '#0E9AA7',
+    howToPlay: '點選任意兩塊拼圖直接交換位置，拼到正確格子會自動發光鎖定！最先拼出全部 25 塊就能獲得速度加碼獎！',
+    Component: BibleJigsawGame,
   },
   {
     id: 'clue-kart-rally',

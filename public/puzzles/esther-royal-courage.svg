@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="esky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48B2D8"/>
+      <stop offset="60%" stop-color="#B9E9F7"/>
+      <stop offset="100%" stop-color="#FFF0C2"/>
+    </linearGradient>
+    <linearGradient id="emarble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF5E1"/>
+      <stop offset="100%" stop-color="#E6CCA3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Bright Persian Courtyard Sky -->
+  <rect width="600" height="600" fill="url(#esky)"/>
+  <!-- Golden Sunbeams -->
+  <polygon points="300,40 160,600 440,600" fill="#FFF8D6" opacity="0.4"/>
+
+  <!-- Left & Right Ornate Turquoise Persian Mosaic Arches -->
+  <path d="M0,0 L166,0 L166,462 L0,462 Z" fill="#127488" stroke="#16324F" stroke-width="4"/>
+  <path d="M24,462 L24,180 Q95,92 166,180 L166,462 Z" fill="#1D98AD" stroke="#FFD15C" stroke-width="5"/>
+  <g fill="#FFD15C">
+    <polygon points="82,42 104,70 82,98 60,70"/>
+    <circle cx="42" cy="144" r="10"/>
+    <circle cx="128" cy="144" r="10"/>
+  </g>
+
+  <path d="M434,0 L600,0 L600,462 L434,462 Z" fill="#127488" stroke="#16324F" stroke-width="4"/>
+  <path d="M434,462 L434,180 Q505,92 576,180 L576,462 Z" fill="#1D98AD" stroke="#FFD15C" stroke-width="5"/>
+  <g fill="#FFD15C">
+    <polygon points="518,42 540,70 518,98 496,70"/>
+    <circle cx="472" cy="144" r="10"/>
+    <circle cx="558" cy="144" r="10"/>
+  </g>
+
+  <!-- Central Grand Palace Arch Header -->
+  <path d="M166,0 L434,0 L434,132 Q300,32 166,132 Z" fill="#235789" stroke="#16324F" stroke-width="4"/>
+  <path d="M174,126 Q300,38 426,126" fill="none" stroke="#FFD15C" stroke-width="8"/>
+
+  <!-- Patterned Marble Courtyard Floor -->
+  <polygon points="0,442 600,442 600,600 0,600" fill="url(#emarble)" stroke="#16324F" stroke-width="4"/>
+  <g stroke="#C69F68" stroke-width="3">
+    <line x1="0" y1="496" x2="600" y2="496"/>
+    <line x1="0" y1="550" x2="600" y2="550"/>
+    <line x1="150" y1="442" x2="80" y2="600"/>
+    <line x1="300" y1="442" x2="300" y2="600"/>
+    <line x1="450" y1="442" x2="520" y2="600"/>
+  </g>
+
+  <!-- Courtyard Pomegranate Trees Left & Right -->
+  <g>
+    <rect x="64" y="346" width="16" height="104" fill="#7D4924" stroke="#16324F" stroke-width="3"/>
+    <circle cx="72" cy="316" r="50" fill="#3E9A5F" stroke="#16324F" stroke-width="4"/>
+    <circle cx="52" cy="306" r="11" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="88" cy="296" r="11" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="76" cy="336" r="10" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+
+    <rect x="520" y="346" width="16" height="104" fill="#7D4924" stroke="#16324F" stroke-width="3"/>
+    <circle cx="528" cy="316" r="50" fill="#3E9A5F" stroke="#16324F" stroke-width="4"/>
+    <circle cx="510" cy="302" r="11" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="548" cy="312" r="11" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+    <circle cx="524" cy="338" r="10" fill="#E63946" stroke="#16324F" stroke-width="2.5"/>
+  </g>
+
+  <!-- Sparkling Courtyard Fountain Foreground Bottom Corners -->
+  <ellipse cx="102" cy="544" rx="54" ry="22" fill="#5BC0EB" stroke="#16324F" stroke-width="3.5"/>
+  <path d="M102,540 Q84,504 72,530 M102,540 Q120,504 132,530" fill="none" stroke="#E0F9FF" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="498" cy="544" rx="54" ry="22" fill="#5BC0EB" stroke="#16324F" stroke-width="3.5"/>
+  <path d="M498,540 Q480,504 468,530 M498,540 Q516,504 528,530" fill="none" stroke="#E0F9FF" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Queen Esther Standing Center with Royal Courage -->
+  <g>
+    <!-- Flowing Royal Plum & Gold Gown -->
+    <path d="M242,324 Q300,294 358,324 L398,534 Q300,564 202,534 Z" fill="#7B2D7A" stroke="#16324F" stroke-width="4.5"/>
+    <!-- Gold Embroidered Center Panel -->
+    <path d="M276,320 L324,320 L338,544 L262,544 Z" fill="#F7C948" stroke="#16324F" stroke-width="3.5"/>
+    <polygon points="300,368 318,402 300,436 282,402" fill="#C43B7B" stroke="#16324F" stroke-width="3"/>
+    <polygon points="300,456 320,492 300,528 280,492" fill="#1D98AD" stroke="#16324F" stroke-width="3"/>
+    <!-- Regal Silk Cape -->
+    <path d="M242,324 Q202,374 206,456 L242,424 Z" fill="#B5409C" stroke="#16324F" stroke-width="3.5"/>
+    <path d="M358,324 Q398,374 394,456 L358,424 Z" fill="#B5409C" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Long Flowing Dark Hair Behind Shoulders -->
+    <path d="M254,238 Q300,196 346,238 L358,342 Q300,320 242,342 Z" fill="#23192D" stroke="#16324F" stroke-width="4"/>
+    <!-- Face -->
+    <circle cx="300" cy="264" r="36" fill="#F5C69A" stroke="#16324F" stroke-width="4"/>
+    <path d="M266,250 Q300,224 334,250 Q314,242 300,244 Q286,242 266,250 Z" fill="#23192D"/>
+    <circle cx="288" cy="262" r="4" fill="#16324F"/>
+    <circle cx="312" cy="262" r="4" fill="#16324F"/>
+    <path d="M291,278 Q300,285 309,278" fill="none" stroke="#B84A62" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Golden Royal Crown -->
+    <polygon points="268,236 276,200 292,222 300,192 308,222 324,200 332,236" fill="#FFD15C" stroke="#16324F" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="300" cy="222" r="5" fill="#E63946"/>
+    <!-- Golden Scepter Glow Accent -->
+    <line x1="364" y1="354" x2="432" y2="294" stroke="#FFD15C" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="436" cy="290" r="12" fill="#FFF3B0" stroke="#D98200" stroke-width="3"/>
+  </g>
+</svg>

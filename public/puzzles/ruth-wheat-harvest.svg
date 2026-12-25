@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4AA8E8"/>
+      <stop offset="65%" stop-color="#BEE9FF"/>
+      <stop offset="100%" stop-color="#FFF5D6"/>
+    </linearGradient>
+    <linearGradient id="rfield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7C948"/>
+      <stop offset="100%" stop-color="#D98B1E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Clear Cerulean Sky -->
+  <rect width="600" height="600" fill="url(#rsky)"/>
+  <circle cx="96" cy="86" r="44" fill="#FFD95A" stroke="#E08E1B" stroke-width="4"/>
+
+  <!-- Puffy Storybook Clouds -->
+  <g fill="#FFFFFF" stroke="#75B5DC" stroke-width="3">
+    <path d="M204,92 Q222,64 256,74 Q280,54 312,72 Q336,72 336,94 Q338,108 312,110 L218,110 Q196,108 204,92 Z"/>
+    <path d="M414,76 Q434,48 468,60 Q494,42 526,64 Q552,66 550,88 Q550,104 524,104 L428,104 Q406,102 414,76 Z"/>
+  </g>
+  <!-- Flying Swallows -->
+  <g fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round">
+    <path d="M352,126 Q362,116 372,126 Q382,116 392,126"/>
+    <path d="M158,150 Q166,142 174,150 Q182,142 190,150"/>
+  </g>
+
+  <!-- Bethlehem Sunny Hillside & Olive Grove -->
+  <path d="M0,290 Q170,224 340,276 Q480,226 600,272 L600,360 L0,360 Z" fill="#8CC472" stroke="#16324F" stroke-width="3.5"/>
+  <!-- Left Terracotta Stone Wall & Olive Tree -->
+  <rect x="0" y="294" width="176" height="44" fill="#D98856" stroke="#16324F" stroke-width="3.5"/>
+  <rect x="46" y="182" width="16" height="112" fill="#7A4924" stroke="#16324F" stroke-width="3"/>
+  <ellipse cx="54" cy="176" rx="54" ry="40" fill="#4E9F5D" stroke="#16324F" stroke-width="4"/>
+
+  <!-- Distant Village Houses Right -->
+  <g fill="#FFF5DF" stroke="#16324F" stroke-width="3">
+    <rect x="466" y="206" width="46" height="44"/>
+    <path d="M466,206 Q489,184 512,206 Z" fill="#D98856"/>
+    <rect x="520" y="218" width="44" height="38"/>
+  </g>
+
+  <!-- Sun-Drenched Golden Barley & Wheat Fields -->
+  <path d="M0,338 Q300,304 600,338 L600,600 L0,600 Z" fill="url(#rfield)" stroke="#16324F" stroke-width="4"/>
+
+  <!-- Rich Golden Wheat Stalks Left & Right -->
+  <g stroke="#8C5311" stroke-width="3.5" stroke-linecap="round">
+    <line x1="54" y1="600" x2="66" y2="432"/>
+    <line x1="92" y1="600" x2="84" y2="418"/>
+    <line x1="132" y1="600" x2="122" y2="444"/>
+    <line x1="472" y1="600" x2="484" y2="438"/>
+    <line x1="516" y1="600" x2="508" y2="416"/>
+    <line x1="556" y1="600" x2="546" y2="434"/>
+  </g>
+  <g fill="#FFE066" stroke="#8C5311" stroke-width="2.5">
+    <ellipse cx="66" cy="426" rx="10" ry="22"/>
+    <ellipse cx="84" cy="412" rx="10" ry="22"/>
+    <ellipse cx="122" cy="438" rx="10" ry="22"/>
+    <ellipse cx="484" cy="432" rx="10" ry="22"/>
+    <ellipse cx="508" cy="410" rx="10" ry="22"/>
+    <ellipse cx="546" cy="428" rx="10" ry="22"/>
+  </g>
+
+  <!-- Red Poppies & Wildflowers -->
+  <g stroke="#16324F" stroke-width="2.5">
+    <circle cx="42" cy="542" r="14" fill="#E63946"/>
+    <circle cx="42" cy="542" r="5" fill="#16324F"/>
+    <circle cx="148" cy="558" r="12" fill="#E63946"/>
+    <circle cx="148" cy="558" r="4" fill="#16324F"/>
+    <circle cx="458" cy="554" r="13" fill="#E63946"/>
+    <circle cx="458" cy="554" r="4.5" fill="#16324F"/>
+    <circle cx="554" cy="534" r="14" fill="#FF6B6B"/>
+    <circle cx="554" cy="534" r="5" fill="#FFD15C"/>
+  </g>
+
+  <!-- Woven Wicker Harvest Basket -->
+  <g transform="translate(154, 466)">
+    <path d="M-44,0 L44,0 L32,62 L-32,62 Z" fill="#C4813A" stroke="#16324F" stroke-width="4"/>
+    <line x1="-38" y1="22" x2="38" y2="22" stroke="#7A4419" stroke-width="3.5"/>
+    <line x1="-35" y1="42" x2="35" y2="42" stroke="#7A4419" stroke-width="3.5"/>
+    <!-- Overflowing Wheat Sheaves -->
+    <ellipse cx="-16" cy="-14" rx="12" ry="22" fill="#FFE066" stroke="#8C5311" stroke-width="2.5" transform="rotate(-18,-16,-14)"/>
+    <ellipse cx="0" cy="-18" rx="12" ry="24" fill="#FFD15C" stroke="#8C5311" stroke-width="2.5"/>
+    <ellipse cx="18" cy="-14" rx="12" ry="22" fill="#FFE066" stroke="#8C5311" stroke-width="2.5" transform="rotate(18,18,-14)"/>
+  </g>
+
+  <!-- Kind Ruth Gathering Golden Wheat Sheaves (Center) -->
+  <g>
+    <!-- Sage Green & Cream Linen Robes -->
+    <path d="M240,322 Q300,294 360,322 L386,540 Q300,562 214,540 Z" fill="#4D9B76" stroke="#16324F" stroke-width="4.5"/>
+    <path d="M266,320 L334,320 L344,544 L256,544 Z" fill="#FFF4DB" stroke="#16324F" stroke-width="3.5"/>
+    <rect x="256" y="408" width="88" height="22" rx="6" fill="#D97B29" stroke="#16324F" stroke-width="3.5"/>
+    <!-- Headscarf -->
+    <path d="M252,248 Q300,200 348,248 L360,336 Q300,322 240,336 Z" fill="#E39D68" stroke="#16324F" stroke-width="4"/>
+    <!-- Face -->
+    <circle cx="300" cy="268" r="35" fill="#F5C494" stroke="#16324F" stroke-width="4"/>
+    <path d="M268,254 Q300,234 332,254" fill="none" stroke="#4D2D18" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="288" cy="266" r="4" fill="#16324F"/>
+    <circle cx="312" cy="266" r="4" fill="#16324F"/>
+    <path d="M291,282 Q300,290 309,282" fill="none" stroke="#16324F" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Golden Wheat Sheaf Held in Arms -->
+    <g transform="translate(342, 404) rotate(14)">
+      <ellipse cx="0" cy="-42" rx="28" ry="44" fill="#FFE066" stroke="#8C5311" stroke-width="3.5"/>
+      <rect x="-18" y="-8" width="36" height="14" rx="5" fill="#E63946" stroke="#16324F" stroke-width="3"/>
+      <polygon points="-16,6 16,6 26,56 -26,56" fill="#F2B84B" stroke="#8C5311" stroke-width="3.5"/>
+    </g>
+  </g>
+</svg>

@@ -6,6 +6,11 @@ export type MiniGameId =
   | 'ark-builders'
   | 'bible-jigsaw-5x5'
   | 'bible-map-pin'
+  | 'galilee-fishing'
+  | 'bible-treasure-hunt'
+  | 'loaves-fishes-relay'
+  | 'dove-verse-builder'
+  | 'bible-family-links'
   | 'clue-kart-rally'
   | 'scroll-rush-sorter'
   | 'timeline-express';
@@ -16,6 +21,11 @@ export const MINI_GAME_IDS: MiniGameId[] = [
   'ark-builders',
   'bible-jigsaw-5x5',
   'bible-map-pin',
+  'galilee-fishing',
+  'bible-treasure-hunt',
+  'loaves-fishes-relay',
+  'dove-verse-builder',
+  'bible-family-links',
   'clue-kart-rally',
   'scroll-rush-sorter',
   'timeline-express',

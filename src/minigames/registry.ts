@@ -1,17 +1,21 @@
 import type { MiniGameId } from '../../shared/protocol';
 import { ArkBuildersGame } from './arkBuilders/ArkBuildersGame';
+import { BibleFamilyLinksGame } from './bibleFamilyLinks/BibleFamilyLinksGame';
 import { BibleJigsawGame } from './bibleJigsaw/BibleJigsawGame';
 import { BibleMapPinGame } from './bibleMapPin/BibleMapPinGame';
 import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
+import { BibleTreasureHuntGame } from './bibleTreasureHunt/BibleTreasureHuntGame';
 import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
+import { DoveVerseBuilderGame } from './doveVerseBuilder/DoveVerseBuilderGame';
+import { GalileeFishingGame } from './galileeFishing/GalileeFishingGame';
+import { LoavesFishesRelayGame } from './loavesFishesRelay/LoavesFishesRelayGame';
 import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
 import { TimelineExpressGame } from './timelineExpress/TimelineExpressGame';
 import { TraitLinkMatchGame } from './traitLinkMatch/TraitLinkMatchGame';
 import type { MiniGameDefinition, UpcomingMiniGameIdea } from './types';
 
 /**
- * 可擴充小遊戲插件註冊表
- * 未來新增小遊戲時，只需實作元件並在此註冊 1 筆即可自動接軌大廳與桌遊！
+ * 可擴充小遊戲插件註冊表（共 13 款老少咸宜、100% 零血腥聖經互動小遊戲）
  */
 export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
   {
@@ -72,12 +76,77 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     shortTitle: '地圖指指看',
     subtitle: '在地中海與聖經古地插畫地圖上，依線索點出紅海、伯利恆與加利利海！',
     icon: '🗺️',
-    badge: '新登場・地理',
+    badge: '探索地理',
     durationSec: 50,
     bibleFocus: '12 個經典聖經古地與傳道航線',
     accentColor: '#2E8B57',
     howToPlay: '閱讀每一站的聖經故事線索，在地中海古地圖上直接點選對應地標旗標，串起 6 站探索航線！',
     Component: BibleMapPinGame,
+  },
+  {
+    id: 'galilee-fishing',
+    title: '加利利湖釣魚趣',
+    shortTitle: '加利利釣魚',
+    subtitle: '看準湖面游過的目標快手拉起，避開水草收滿漁網！',
+    icon: '🎣',
+    badge: '新登場・反應',
+    durationSec: 45,
+    bibleFocus: '路加福音 5 章・加利利湖滿載漁網',
+    accentColor: '#1B8AC2',
+    howToPlay: '依照任務指示，點擊湖面 3 條水道中游過的指定聖經寶物或魚群，避開干擾物累積高連擊！',
+    Component: GalileeFishingGame,
+  },
+  {
+    id: 'bible-treasure-hunt',
+    title: '聖經寶物尋寶趣',
+    shortTitle: '寶物尋寶趣',
+    subtitle: '從 3×3 古代文物桌中，快手找出指定聖經人物的 3 件隨身寶物！',
+    icon: '🏺',
+    badge: '新登場・眼力',
+    durationSec: 45,
+    bibleFocus: '9 位聖經人物 27 件經典隨身文物',
+    accentColor: '#C47D1A',
+    howToPlay: '看上方聖經人物與簡介，從下方 9 件古代文物中點出屬於他的 3 件代表寶物，連續過關拿速度加碼！',
+    Component: BibleTreasureHuntGame,
+  },
+  {
+    id: 'loaves-fishes-relay',
+    title: '五餅二魚分享接力',
+    shortTitle: '五餅二魚',
+    subtitle: '手速接力分送大麥餅與烤小魚給草地上的群眾，裝滿 12 個籃子！',
+    icon: '🧺',
+    badge: '新登場・接力',
+    durationSec: 40,
+    bibleFocus: '馬太福音 14 章・五餅二魚分享奇蹟',
+    accentColor: '#2BB673',
+    howToPlay: '看排在最前面的夥伴想要大麥餅、烤小魚還是套餐，按下對應按鈕快速分送，全員同心裝滿 12 籃！',
+    Component: LoavesFishesRelayGame,
+  },
+  {
+    id: 'dove-verse-builder',
+    title: '飛鴿傳書拼金句',
+    shortTitle: '飛鴿拼金句',
+    subtitle: '把打散的《詩篇》與《箴言》鼓勵金句字卡依序拼好，派出白鴿送出！',
+    icon: '🕊️',
+    badge: '新登場・金句',
+    durationSec: 55,
+    bibleFocus: '8 則精選聖經鼓勵金句與經文出處',
+    accentColor: '#5C6BC0',
+    howToPlay: '依正確語順點選下方 4 張字卡拼回完整聖經鼓勵金句，完成就會派出白鴿起飛傳遞祝福！',
+    Component: DoveVerseBuilderGame,
+  },
+  {
+    id: 'bible-family-links',
+    title: '聖經親友關係網',
+    shortTitle: '親友關係網',
+    subtitle: '配對拿俄米與路得、大衛與約拿單等 12 組溫馨聖經親友與摯友！',
+    icon: '🌳',
+    badge: '新登場・溫馨',
+    durationSec: 45,
+    bibleFocus: '12 組聖經家庭、手足與摯友故事',
+    accentColor: '#3B8F56',
+    howToPlay: '看左邊聖經人物與關係提示，從 4 個選項選出正確的家人或摯友，點亮 8 片家族樹綠葉！',
+    Component: BibleFamilyLinksGame,
   },
   {
     id: 'clue-kart-rally',
@@ -124,11 +193,4 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
   MINI_GAME_REGISTRY.map((g) => [g.id, g]),
 ) as Record<MiniGameId, MiniGameDefinition>;
 
-export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
-  { id: 'galilee-fishing', title: '加利利湖釣魚趣', icon: '🎣', tagline: '看準時機拉起湖面漂過的聖經代表寶物收進滿載漁網' },
-  { id: 'harp-psalm-rhythm', title: '豎琴詩篇節奏秀', icon: '🎵', tagline: '跟著大衛的金色豎琴記住旋律順序彈回，解鎖溫暖詩篇金句' },
-  { id: 'bible-treasure-hunt', title: '聖經寶物尋寶趣', icon: '🏺', tagline: '從滿桌古代文物中快手找出指定聖經人物的 3 件隨身寶物' },
-  { id: 'loaves-fishes-relay', title: '五餅二魚分享接力', icon: '🧺', tagline: '手速接力分送餅和魚給群眾，全員一起裝滿 12 個籃子' },
-  { id: 'dove-verse-builder', title: '飛鴿傳書拼金句', icon: '🕊️', tagline: '將打散的詩篇與箴言鼓勵金句字卡快速拼成完整句子' },
-  { id: 'bible-family-links', title: '聖經親友關係網', icon: '🌳', tagline: '配對聖經裡的溫暖家人與摯友（拿俄米與路得、大衛與約拿單等）' },
-];
+export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [];

@@ -4120,3 +4120,553 @@
     font-size: 0.94rem;
   }
 }
+
+/* =========================================================
+   5 款全新小遊戲樣式（釣魚、尋寶、五餅二魚、飛鴿金句、親友樹）
+   ========================================================= */
+
+/* 1. 加利利湖釣魚趣 */
+.fishing-stage,
+.treasure-stage,
+.loaves-stage,
+.dove-verse-stage,
+.family-links-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fishing-mission-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fffdf5;
+}
+
+.fishing-mission-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fishing-target-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.galilee-lake-arena {
+  border: 3px solid var(--ink-primary);
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #9be0ff 0%, #4cb2e3 50%, #247bb5 100%);
+  box-shadow: 0 5px 0 var(--ink-primary);
+}
+
+.lake-sun-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgba(255, 249, 224, 0.9);
+  border-bottom: 2px solid var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.lake-lane {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.35);
+}
+
+.lake-lane:last-child {
+  border-bottom: 0;
+}
+
+.lake-fish-token {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink-primary);
+  background: rgba(255, 253, 247, 0.96);
+  box-shadow: 0 3px 0 rgba(22, 50, 79, 0.85);
+  color: var(--ink-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform 0.1s ease;
+}
+
+.lake-fish-token:active {
+  transform: translate(-50%, -44%) scale(0.95);
+}
+
+.lake-fish-token.is-glow-good {
+  background: #fff2b2;
+  border-color: #d98200;
+  box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.75), 0 3px 0 #9c5b00;
+}
+
+.fish-token-emoji {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.fish-token-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+/* 2. 聖經寶物尋寶趣 */
+.treasure-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink-primary);
+  background: linear-gradient(135deg, #fffdf4 0%, #fff1cc 100%);
+}
+
+.treasure-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.treasure-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.treasure-hero-info p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.treasure-grid-3x3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.treasure-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 8px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fffdf7;
+  box-shadow: 0 4px 0 var(--ink-primary);
+  color: var(--ink-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease;
+}
+
+.treasure-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #fff7df;
+}
+
+.treasure-tile.is-found {
+  background: #dcfce7;
+  border-color: #1e9e6b;
+  color: #115e3b;
+  box-shadow: none;
+  cursor: default;
+}
+
+.treasure-tile.is-wrong {
+  opacity: 0.34;
+  background: #f2ece0;
+  box-shadow: none;
+  cursor: default;
+}
+
+.treasure-tile.is-hinted {
+  background: #fff1b8;
+  border-color: #d98200;
+  box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.72), 0 4px 0 #9c5b00;
+}
+
+.treasure-emoji {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.treasure-tile strong {
+  font-size: 0.84rem;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* 3. 五餅二魚分享接力 */
+.baskets-visual-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid rgba(22, 50, 79, 0.18);
+  background: #fffdf6;
+}
+
+.basket-slot-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  color: #b8aa90;
+  background: #f5efe0;
+}
+
+.basket-slot-dot.is-filled {
+  background: #dcfce7;
+  border: 1.8px solid #1e9e6b;
+}
+
+.loaves-queue-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  border: 3px solid var(--ink-primary);
+  background: linear-gradient(180deg, #e7f8eb 0%, #fff9e6 100%);
+  box-shadow: 0 4px 0 var(--ink-primary);
+}
+
+.loaves-queue-stage.is-shake {
+  background: #ffe8e4;
+}
+
+.loaves-front-guest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.front-guest-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.front-guest-avatar {
+  font-size: 2.7rem;
+  line-height: 1;
+}
+
+.front-guest-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.want-highlight {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #b45309;
+}
+
+.loaves-next-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.next-guest-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.8px solid rgba(22, 50, 79, 0.25);
+}
+
+.loaves-serve-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.loaves-serve-btn {
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  min-height: 76px;
+}
+
+.serve-emoji {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+/* 4. 飛鴿傳書拼金句 */
+.verse-scroll-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 3px solid var(--ink-primary);
+  background: linear-gradient(135deg, #fffdf4 0%, #f5ecff 100%);
+  box-shadow: 0 4px 0 var(--ink-primary);
+}
+
+.verse-scroll-card.is-delivered {
+  background: linear-gradient(135deg, #e6faef 0%, #fff7d6 100%);
+}
+
+.verse-scroll-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verse-dove-icon {
+  margin-left: auto;
+  font-size: 1.5rem;
+}
+
+.verse-slots-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verse-slot-pill {
+  padding: 8px 13px;
+  border-radius: 13px;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.verse-slot-pill.is-filled {
+  background: #16324f;
+  color: #ffe082;
+  border: 2px solid #16324f;
+}
+
+.verse-slot-pill.is-empty {
+  background: rgba(255, 255, 255, 0.72);
+  color: #8c7e6a;
+  border: 2px dashed rgba(22, 50, 79, 0.35);
+}
+
+.verse-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.verse-tile-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #fffdf7;
+  box-shadow: 0 4px 0 var(--ink-primary);
+  color: var(--ink-primary);
+  font-size: 1.02rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.verse-tile-btn:hover:not(:disabled) {
+  background: #fff6d9;
+  transform: translateY(-2px);
+}
+
+.verse-tile-btn.is-used {
+  opacity: 0.32;
+  box-shadow: none;
+  cursor: default;
+}
+
+.verse-tile-btn.is-wrong {
+  background: #ffe1dd;
+  border-color: #d9483b;
+}
+
+.verse-tile-btn.is-hinted {
+  background: #fff1b8;
+  border-color: #d98200;
+  box-shadow: 0 0 0 3px rgba(255, 209, 92, 0.72), 0 4px 0 #9c5b00;
+}
+
+.verse-order-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #16324f;
+  color: #ffe082;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+}
+
+/* 5. 聖經親友關係網 */
+.family-leaves-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.family-leaf-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f5efe0;
+  color: #b8aa90;
+  font-size: 0.95rem;
+}
+
+.family-leaf-dot.is-lit {
+  background: #dcfce7;
+  border: 2px solid #1e9e6b;
+}
+
+.family-bond-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 3px solid var(--ink-primary);
+  background: linear-gradient(135deg, #f0fbf5 0%, #fff8e2 100%);
+  box-shadow: 0 4px 0 var(--ink-primary);
+}
+
+.family-bond-pair-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.family-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink-primary);
+  background: #ffffff;
+  text-align: center;
+}
+
+.family-node.node-right {
+  border-style: dashed;
+  background: #fffdf5;
+}
+
+.family-node.node-right.is-matched {
+  border-style: solid;
+  border-color: #1e9e6b;
+  background: #dcfce7;
+}
+
+.family-node-emoji {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.family-ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.family-ribbon small {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.family-bond-clue {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-primary);
+}
+
+.family-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .treasure-tile {
+    padding: 11px 6px;
+  }
+
+  .treasure-emoji {
+    font-size: 1.65rem;
+  }
+
+  .loaves-serve-btns {
+    gap: 7px;
+  }
+
+  .loaves-serve-btn {
+    padding: 10px 6px;
+    font-size: 0.84rem;
+  }
+
+  .family-bond-pair-row {
+    gap: 6px;
+  }
+
+  .family-node strong {
+    font-size: 0.86rem;
+  }
+}

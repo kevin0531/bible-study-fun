@@ -3,6 +3,14 @@ import { ARK_ANIMALS, ARK_BLUEPRINT_STAGE_POOLS } from '../arkQuestions.ts';
 import { BIBLE_BOOKS, BIBLE_BOOKS_BY_ID } from '../bibleBooks.ts';
 import { BIBLE_MAP_LOCATIONS } from '../bibleMapLocations.ts';
 import { CHARACTERS, CHARACTERS_BY_ID } from '../characters.ts';
+import {
+  ALL_TREASURE_DECOYS,
+  BIBLE_FAMILY_BONDS,
+  DOVE_VERSES,
+  FISHING_MISSIONS,
+  LOAVES_GUEST_POOL,
+  TREASURE_HUNT_ROUNDS,
+} from '../extraMiniGamesData.ts';
 import { JIGSAW_PUZZLES } from '../jigsawPuzzles.ts';
 import {
   BOARD_SURPRISE_CARDS,
@@ -88,6 +96,24 @@ describe('Study Bible 66-book and character data integrity', () => {
       expect(loc.y).toBeGreaterThan(35);
       expect(loc.y).toBeLessThan(405);
     }
+
+    for (const m of FISHING_MISSIONS) {
+      expect(BIBLE_BOOKS_BY_ID[m.bookId]).toBeDefined();
+      expect(m.goodItems.length).toBeGreaterThanOrEqual(3);
+      expect(m.decoyItems.length).toBeGreaterThanOrEqual(3);
+    }
+    for (const r of TREASURE_HUNT_ROUNDS) {
+      expect(BIBLE_BOOKS_BY_ID[r.bookId]).toBeDefined();
+      expect(CHARACTERS_BY_ID[r.characterId]).toBeDefined();
+      expect(r.correctItems).toHaveLength(3);
+    }
+    for (const v of DOVE_VERSES) {
+      expect(BIBLE_BOOKS_BY_ID[v.bookId]).toBeDefined();
+      expect(v.segments).toHaveLength(4);
+    }
+    for (const b of BIBLE_FAMILY_BONDS) {
+      expect(BIBLE_BOOKS_BY_ID[b.bookId]).toBeDefined();
+    }
   });
 
   it('enforces 100% zero bloodshed / zero violence wording across all game text', () => {
@@ -103,6 +129,12 @@ describe('Study Bible 66-book and character data integrity', () => {
       ARK_ANIMALS,
       JIGSAW_PUZZLES,
       BIBLE_MAP_LOCATIONS,
+      FISHING_MISSIONS,
+      ALL_TREASURE_DECOYS,
+      TREASURE_HUNT_ROUNDS,
+      LOAVES_GUEST_POOL,
+      DOVE_VERSES,
+      BIBLE_FAMILY_BONDS,
     });
 
     for (const term of FORBIDDEN_VIOLENT_TERMS) {

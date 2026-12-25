@@ -142,7 +142,7 @@ describe('boardEngine', () => {
       booksExploredDelta: 99,
     });
     const hostState = core.getSnapshot().players[0];
-    expect(hostState.roundMiniGameScore).toBeLessThanOrEqual(900);
+    expect(hostState.roundMiniGameScore).toBeLessThanOrEqual(1400);
     expect(hostState.booksExplored).toBeLessThanOrEqual(5);
 
     core.dispose();

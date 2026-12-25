@@ -31,10 +31,13 @@ export interface MiniGameComponentProps {
   onTriggerSkill: (skillType: SkillEffectType) => void;
 }
 
+export type MiniGameCategory = 'memory' | 'action' | 'coop' | 'bible';
+
 export interface MiniGameDefinition {
   id: MiniGameId;
   title: string;
   shortTitle: string;
+  category: MiniGameCategory;
   subtitle: string;
   icon: string;
   badge: string;
@@ -42,7 +45,7 @@ export interface MiniGameDefinition {
   bibleFocus: string;
   accentColor: string;
   howToPlay: string;
-  Component: React.FC<MiniGameComponentProps>;
+  Component: React.ComponentType<MiniGameComponentProps>;
 }
 
 export interface UpcomingMiniGameIdea {

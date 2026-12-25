@@ -262,6 +262,14 @@ export const DoveVerseBuilderGame: React.FC<MiniGameComponentProps> = ({
         })}
       </div>
 
+      {finished && (
+        <div className="party-card ark-complete-card" role="status">
+          <div className="ark-complete-emoji">🕊️📜✨</div>
+          <h3>5 封鼓勵金句全數送達！</h3>
+          <p>白鴿已將滿滿的溫暖祝福送出（共 {score} 分），等待本局結算中…</p>
+        </div>
+      )}
+
       <div className="study-nugget-bar" role="status" aria-live="polite">
         {banner}
       </div>

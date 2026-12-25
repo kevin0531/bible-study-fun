@@ -275,6 +275,14 @@ export const BibleFamilyLinksGame: React.FC<MiniGameComponentProps> = ({
         })}
       </div>
 
+      {finished && (
+        <div className="party-card ark-complete-card" role="status">
+          <div className="ark-complete-emoji">🌳💚✨</div>
+          <h3>聖經親友關係樹 8 葉全亮！</h3>
+          <p>你已串起所有溫馨的聖經家人與摯友（共 {score} 分），等待本局結算中…</p>
+        </div>
+      )}
+
       <div className="study-nugget-bar" role="status" aria-live="polite">
         {banner}
       </div>

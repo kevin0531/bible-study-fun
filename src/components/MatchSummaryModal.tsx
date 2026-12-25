@@ -220,7 +220,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
                         className="party-btn btn-cream btn-sm"
                         onClick={() => onPlayNextFreeGame(g.id)}
                       >
-                        {g.icon} {g.title}
+                        {g.icon} {g.shortTitle}
                       </button>
                     ))}
                   </div>

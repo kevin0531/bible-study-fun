@@ -1,18 +1,59 @@
+import { lazy } from 'react';
 import type { MiniGameId } from '../../shared/protocol';
-import { ArkBuildersGame } from './arkBuilders/ArkBuildersGame';
-import { BibleFamilyLinksGame } from './bibleFamilyLinks/BibleFamilyLinksGame';
-import { BibleJigsawGame } from './bibleJigsaw/BibleJigsawGame';
-import { BibleMapPinGame } from './bibleMapPin/BibleMapPinGame';
-import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
-import { BibleTreasureHuntGame } from './bibleTreasureHunt/BibleTreasureHuntGame';
-import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
-import { DoveVerseBuilderGame } from './doveVerseBuilder/DoveVerseBuilderGame';
-import { GalileeFishingGame } from './galileeFishing/GalileeFishingGame';
-import { LoavesFishesRelayGame } from './loavesFishesRelay/LoavesFishesRelayGame';
-import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
-import { TimelineExpressGame } from './timelineExpress/TimelineExpressGame';
-import { TraitLinkMatchGame } from './traitLinkMatch/TraitLinkMatchGame';
 import type { MiniGameDefinition, UpcomingMiniGameIdea } from './types';
+
+// 動態分包載入（Code-Splitting）：首頁免預載 13 款遊戲與題庫，點開任一款再按需秒載！
+const TraitLinkMatchGame = lazy(() =>
+  import('./traitLinkMatch/TraitLinkMatchGame').then((m) => ({ default: m.TraitLinkMatchGame })),
+);
+const BibleMemoryFlipGame = lazy(() =>
+  import('./bibleMemoryFlip/BibleMemoryFlipGame').then((m) => ({ default: m.BibleMemoryFlipGame })),
+);
+const ArkBuildersGame = lazy(() =>
+  import('./arkBuilders/ArkBuildersGame').then((m) => ({ default: m.ArkBuildersGame })),
+);
+const BibleJigsawGame = lazy(() =>
+  import('./bibleJigsaw/BibleJigsawGame').then((m) => ({ default: m.BibleJigsawGame })),
+);
+const BibleMapPinGame = lazy(() =>
+  import('./bibleMapPin/BibleMapPinGame').then((m) => ({ default: m.BibleMapPinGame })),
+);
+const GalileeFishingGame = lazy(() =>
+  import('./galileeFishing/GalileeFishingGame').then((m) => ({ default: m.GalileeFishingGame })),
+);
+const BibleTreasureHuntGame = lazy(() =>
+  import('./bibleTreasureHunt/BibleTreasureHuntGame').then((m) => ({
+    default: m.BibleTreasureHuntGame,
+  })),
+);
+const LoavesFishesRelayGame = lazy(() =>
+  import('./loavesFishesRelay/LoavesFishesRelayGame').then((m) => ({
+    default: m.LoavesFishesRelayGame,
+  })),
+);
+const DoveVerseBuilderGame = lazy(() =>
+  import('./doveVerseBuilder/DoveVerseBuilderGame').then((m) => ({
+    default: m.DoveVerseBuilderGame,
+  })),
+);
+const BibleFamilyLinksGame = lazy(() =>
+  import('./bibleFamilyLinks/BibleFamilyLinksGame').then((m) => ({
+    default: m.BibleFamilyLinksGame,
+  })),
+);
+const ClueKartRallyGame = lazy(() =>
+  import('./clueKartRally/ClueKartRallyGame').then((m) => ({ default: m.ClueKartRallyGame })),
+);
+const ScrollRushSorterGame = lazy(() =>
+  import('./scrollRushSorter/ScrollRushSorterGame').then((m) => ({
+    default: m.ScrollRushSorterGame,
+  })),
+);
+const TimelineExpressGame = lazy(() =>
+  import('./timelineExpress/TimelineExpressGame').then((m) => ({
+    default: m.TimelineExpressGame,
+  })),
+);
 
 /**
  * 可擴充小遊戲插件註冊表（共 13 款老少咸宜、100% 零血腥聖經互動小遊戲）
@@ -22,6 +63,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'trait-link-match',
     title: '人物特徵連連看',
     shortTitle: '特徵連連看',
+    category: 'memory',
     subtitle: '把聖經人物、經典特色與精讀本卷目快速連起來！',
     icon: '🔗',
     badge: '人氣主打',
@@ -35,6 +77,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'bible-memory-flip',
     title: '聖經記憶翻翻樂',
     shortTitle: '記憶翻翻樂',
+    category: 'memory',
     subtitle: '先看 1.8 秒記住位置，翻牌配對聖經人物與經典故事！',
     icon: '🃏',
     badge: '老少咸宜',
@@ -48,6 +91,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'ark-builders',
     title: '同心建方舟',
     shortTitle: '同心建方舟',
+    category: 'coop',
     subtitle: '依創世記藍圖選材施工，再迎接成對可愛動物登上方舟！',
     icon: '⛵',
     badge: '人氣協力',
@@ -61,6 +105,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'bible-jigsaw-5x5',
     title: '聖經人物 5×5 拼圖賽',
     shortTitle: '5×5 拼圖賽',
+    category: 'memory',
     subtitle: '隨機抽出聖經人物繪本大圖，點兩塊對調歸位鎖定比速度！',
     icon: '🧩',
     badge: '人氣拼圖',
@@ -74,6 +119,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'bible-map-pin',
     title: '聖經地圖指指看',
     shortTitle: '地圖指指看',
+    category: 'bible',
     subtitle: '在地中海與聖經古地插畫地圖上，依線索點出紅海、伯利恆與加利利海！',
     icon: '🗺️',
     badge: '探索地理',
@@ -87,9 +133,10 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'galilee-fishing',
     title: '加利利湖釣魚趣',
     shortTitle: '加利利釣魚',
+    category: 'action',
     subtitle: '看準湖面游過的目標快手拉起，避開水草收滿漁網！',
     icon: '🎣',
-    badge: '新登場・反應',
+    badge: '反應快手',
     durationSec: 45,
     bibleFocus: '路加福音 5 章・加利利湖滿載漁網',
     accentColor: '#1B8AC2',
@@ -100,9 +147,10 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'bible-treasure-hunt',
     title: '聖經寶物尋寶趣',
     shortTitle: '寶物尋寶趣',
+    category: 'memory',
     subtitle: '從 3×3 古代文物桌中，快手找出指定聖經人物的 3 件隨身寶物！',
     icon: '🏺',
-    badge: '新登場・眼力',
+    badge: '眼力尋寶',
     durationSec: 45,
     bibleFocus: '9 位聖經人物 27 件經典隨身文物',
     accentColor: '#C47D1A',
@@ -113,9 +161,10 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'loaves-fishes-relay',
     title: '五餅二魚分享接力',
     shortTitle: '五餅二魚',
+    category: 'coop',
     subtitle: '手速接力分送大麥餅與烤小魚給草地上的群眾，裝滿 12 個籃子！',
     icon: '🧺',
-    badge: '新登場・接力',
+    badge: '同心接力',
     durationSec: 40,
     bibleFocus: '馬太福音 14 章・五餅二魚分享奇蹟',
     accentColor: '#2BB673',
@@ -126,9 +175,10 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'dove-verse-builder',
     title: '飛鴿傳書拼金句',
     shortTitle: '飛鴿拼金句',
+    category: 'bible',
     subtitle: '把打散的《詩篇》與《箴言》鼓勵金句字卡依序拼好，派出白鴿送出！',
     icon: '🕊️',
-    badge: '新登場・金句',
+    badge: '鼓勵金句',
     durationSec: 55,
     bibleFocus: '8 則精選聖經鼓勵金句與經文出處',
     accentColor: '#5C6BC0',
@@ -139,9 +189,10 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'bible-family-links',
     title: '聖經親友關係網',
     shortTitle: '親友關係網',
+    category: 'coop',
     subtitle: '配對拿俄米與路得、大衛與約拿單等 12 組溫馨聖經親友與摯友！',
     icon: '🌳',
-    badge: '新登場・溫馨',
+    badge: '溫馨關係',
     durationSec: 45,
     bibleFocus: '12 組聖經家庭、手足與摯友故事',
     accentColor: '#3B8F56',
@@ -152,6 +203,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'clue-kart-rally',
     title: '剝洋蔥線索競速',
     shortTitle: '線索競速',
+    category: 'action',
     subtitle: '線索一層層揭曉，越早猜中聖經人物就衝越前面！',
     icon: '🏁',
     badge: '搶答競速',
@@ -165,6 +217,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'scroll-rush-sorter',
     title: '66 卷經書快分類',
     shortTitle: '66 卷快分類',
+    category: 'action',
     subtitle: '左右一滑，快速分辨希伯來語經卷與希臘語經卷！',
     icon: '📜',
     badge: '35 秒快手',
@@ -178,6 +231,7 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     id: 'timeline-express',
     title: '聖經故事排排站',
     shortTitle: '故事排排站',
+    category: 'bible',
     subtitle: '從挪亞方舟到啟示錄，把經典事件依年代排成時間軸！',
     icon: '⏳',
     badge: '歷史年代',

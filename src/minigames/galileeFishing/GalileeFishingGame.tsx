@@ -49,11 +49,28 @@ export const GalileeFishingGame: React.FC<MiniGameComponentProps> = ({
 
   const scoreRef = useRef(0);
   const caughtRef = useRef(0);
+  const comboRef = useRef(0);
   const uidCounterRef = useRef(1);
   const slowUntilRef = useRef(0);
   slowUntilRef.current = slowUntil;
   const remainingSecRef = useRef(remainingSec);
   remainingSecRef.current = remainingSec;
+
+  // 收到約拿海霧泡泡干擾時，湖中魚群俏皮地瞬間反向游動！
+  useEffect(() => {
+    if (
+      incomingDisruption &&
+      !incomingDisruption.blockedByShield &&
+      incomingDisruption.kind === 'bubble_shuffle'
+    ) {
+      setItems((prev) =>
+        prev.map((it) => ({
+          ...it,
+          direction: (it.direction === 1 ? -1 : 1) as 1 | -1,
+        })),
+      );
+    }
+  }, [incomingDisruption]);
 
   // Buff 到期後準時刷新 UI
   useEffect(() => {
@@ -137,7 +154,8 @@ export const GalileeFishingGame: React.FC<MiniGameComponentProps> = ({
             : null;
 
   const awardCatch = (count: number, labelNote: string, bonusExtra = 0) => {
-    const nextCombo = combo + count;
+    const nextCombo = comboRef.current + count;
+    comboRef.current = nextCombo;
     const isDouble = Date.now() < doubleUntil;
     const isHarvest = Date.now() < harvestUntil;
     const base = count * (85 + Math.min(60, nextCombo * 10) + (isHarvest ? 25 : 0)) + bonusExtra;
@@ -169,6 +187,7 @@ export const GalileeFishingGame: React.FC<MiniGameComponentProps> = ({
     } else {
       partyAudio.playOops();
       if (Date.now() >= harvestUntil) {
+        comboRef.current = 0;
         setCombo(0);
       }
       setBanner(`💦 哎呀！拉到「${target.icon} ${target.label}」囉，專心找任務指定目標！`);

@@ -260,6 +260,14 @@ export const BibleTreasureHuntGame: React.FC<MiniGameComponentProps> = ({
         })}
       </div>
 
+      {finished && (
+        <div className="party-card ark-complete-card" role="status">
+          <div className="ark-complete-emoji">🏺✨🏆</div>
+          <h3>15 件聖經寶物全數尋獲！</h3>
+          <p>恭喜完成尋寶挑戰（共 {score} 分），等待本局結算中…</p>
+        </div>
+      )}
+
       <div className="study-nugget-bar" role="status" aria-live="polite">
         {banner}
       </div>

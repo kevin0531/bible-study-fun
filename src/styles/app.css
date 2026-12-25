@@ -4670,3 +4670,31 @@
     font-size: 0.86rem;
   }
 }
+
+.shelf-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.loading-game-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 42px 20px;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.loading-game-card span {
+  font-size: 2.2rem;
+}
+
+.lobby-game-picker {
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Bug,
@@ -48,7 +48,7 @@ import {
   MINI_GAMES_BY_ID,
   UPCOMING_MINI_GAMES,
 } from './minigames/registry';
-import type { ActiveDisruption, MiniGameProgressPayload } from './minigames/types';
+import type { ActiveDisruption, MiniGameCategory, MiniGameProgressPayload } from './minigames/types';
 import { HubStatus, MainHubClient } from './network/hubClient';
 import { ConnectionStatus, PartyTransportClient } from './network/multiplayerClient';
 import { partyAudio } from './utils/audio';
@@ -86,6 +86,7 @@ export function App() {
   const [showRoomChat, setShowRoomChat] = useState(false);
   const [readChatCount, setReadChatCount] = useState(0);
   const [showcaseIdx, setShowcaseIdx] = useState(0);
+  const [shelfFilter, setShelfFilter] = useState<'all' | MiniGameCategory>('all');
 
   // 多人開房／掃碼進房兩步驟精靈（先選聖經人物 → 再自行輸入暱稱）
   const [setupIntent, setSetupIntent] = useState<MultiplayerSetupIntent | null>(() => {
@@ -641,13 +642,40 @@ export function App() {
           <section className="shelf-section" aria-label="精選聖經小遊戲">
             <div className="shelf-head">
               <div>
-                <h3>🎮 精選聖經小遊戲</h3>
+                <h3>🎮 精選聖經小遊戲（共 {MINI_GAME_REGISTRY.length} 款）</h3>
                 <p>可單人練習，也能開房揪最多 8 人一起玩，換遊戲免重新掃碼。</p>
+              </div>
+              <div className="shelf-filter-row" role="tablist" aria-label="小遊戲分類篩選">
+                {(
+                  [
+                    { id: 'all', label: `全部 ${MINI_GAME_REGISTRY.length} 款` },
+                    { id: 'memory', label: '🧠 益智配對' },
+                    { id: 'action', label: '⚡ 反應競速' },
+                    { id: 'coop', label: '🤝 同心協力' },
+                    { id: 'bible', label: '📖 經卷地理' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={shelfFilter === tab.id}
+                    className={`swap-chip ${shelfFilter === tab.id ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      partyAudio.playTap();
+                      setShelfFilter(tab.id);
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
             </div>
 
             <div className="minigames-grid">
-              {MINI_GAME_REGISTRY.map((g) => (
+              {MINI_GAME_REGISTRY.filter(
+                (g) => shelfFilter === 'all' || g.category === shelfFilter,
+              ).map((g) => (
                 <article key={g.id} className="party-card minigame-shelf-card">
                   <div className="mg-card-top">
                     <span className="mg-icon" style={{ backgroundColor: `${g.accentColor}22` }}>
@@ -775,18 +803,27 @@ export function App() {
             </div>
           </div>
 
-          <GameComponent
-            key={`${room.activeMiniGame.gameId}-${room.activeMiniGame.seed}`}
-            seed={room.activeMiniGame.seed}
-            durationSec={room.activeMiniGame.durationSec}
-            remainingSec={room.activeMiniGame.remainingSec}
-            myPlayer={myRoomPlayer}
-            players={room.players}
-            incomingDisruption={incomingDisruption}
-            onDismissDisruption={() => setIncomingDisruption(null)}
-            onProgress={handleMiniGameProgress}
-            onTriggerSkill={handleTriggerSkill}
-          />
+          <Suspense
+            fallback={
+              <div className="party-card loading-game-card" role="status">
+                <span>{def.icon}</span>
+                <strong>正在載入《{def.title}》…</strong>
+              </div>
+            }
+          >
+            <GameComponent
+              key={`${room.activeMiniGame.gameId}-${room.activeMiniGame.seed}`}
+              seed={room.activeMiniGame.seed}
+              durationSec={room.activeMiniGame.durationSec}
+              remainingSec={room.activeMiniGame.remainingSec}
+              myPlayer={myRoomPlayer}
+              players={room.players}
+              incomingDisruption={incomingDisruption}
+              onDismissDisruption={() => setIncomingDisruption(null)}
+              onProgress={handleMiniGameProgress}
+              onTriggerSkill={handleTriggerSkill}
+            />
+          </Suspense>
         </div>
       );
     }

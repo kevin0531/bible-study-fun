@@ -308,21 +308,32 @@ export const BibleMapPinGame: React.FC<MiniGameComponentProps> = ({
         </div>
       )}
 
-      {/* 本站聖經故事任務卡 */}
-      {!finished && currentRound && (
-        <div className="map-clue-card">
-          <div className="map-clue-head">
-            <span className="mini-chip chip-gold">
-              <Compass size={13} /> 任務線索・{currentRound.target.chapterRef}
-            </span>
-            {regionHintShown && (
-              <span className="mini-chip chip-teal">
-                🧭 方位提示：{currentRound.target.region}
-              </span>
-            )}
-          </div>
-          <p className="map-clue-text">{currentRound.clueText}</p>
+      {/* 本站聖經故事任務卡 / 完賽慶祝條 */}
+      {finished ? (
+        <div className="party-card ark-complete-card">
+          <div className="ark-complete-emoji">🗺️🧭✨</div>
+          <h3>6 站聖經古地探索完成！</h3>
+          <p>你已在地中海與聖經古地串起完整探索航線，累計獲得 {score} 分！</p>
+          {players.some((p) => !p.isBot && p.id !== myPlayer.id && !p.roundMiniGameDone) && (
+            <span className="mini-chip chip-teal">⏳ 等待其他夥伴抵達終點…</span>
+          )}
         </div>
+      ) : (
+        currentRound && (
+          <div className="map-clue-card">
+            <div className="map-clue-head">
+              <span className="mini-chip chip-gold">
+                <Compass size={13} /> 任務線索・{currentRound.target.chapterRef}
+              </span>
+              {regionHintShown && (
+                <span className="mini-chip chip-teal">
+                  🧭 方位提示：{currentRound.target.region}
+                </span>
+              )}
+            </div>
+            <p className="map-clue-text">{currentRound.clueText}</p>
+          </div>
+        )
       )}
 
       {/* 地中海與聖經古地互動地圖 SVG */}

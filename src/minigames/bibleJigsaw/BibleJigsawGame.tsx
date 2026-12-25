@@ -75,6 +75,7 @@ export const BibleJigsawGame: React.FC<MiniGameComponentProps> = ({
   const remainingSecRef = useRef(remainingSec);
   remainingSecRef.current = remainingSec;
   const timersRef = useRef<number[]>([]);
+  const peekTimerRef = useRef<number | null>(null);
 
   const schedule = (fn: () => void, ms: number) => {
     const tid = window.setTimeout(fn, ms);
@@ -85,6 +86,10 @@ export const BibleJigsawGame: React.FC<MiniGameComponentProps> = ({
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+      if (peekTimerRef.current !== null) {
+        window.clearTimeout(peekTimerRef.current);
+        peekTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -269,7 +274,11 @@ export const BibleJigsawGame: React.FC<MiniGameComponentProps> = ({
   const handlePeekOriginal = () => {
     partyAudio.playFlip();
     setShowPeekOverlay(true);
-    schedule(() => setShowPeekOverlay(false), 2200);
+    if (peekTimerRef.current !== null) window.clearTimeout(peekTimerRef.current);
+    peekTimerRef.current = window.setTimeout(() => {
+      setShowPeekOverlay(false);
+      peekTimerRef.current = null;
+    }, 2200);
   };
 
   const handleCastSkill = (skillType: SkillEffectType) => {

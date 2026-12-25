@@ -67,6 +67,16 @@ export const LoavesFishesRelayGame: React.FC<MiniGameComponentProps> = ({
 
   const scoreRef = useRef(0);
   const servedRef = useRef(0);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const nextExpiry = [doubleUntil, harvestUntil, autoAnyUntil]
@@ -146,7 +156,11 @@ export const LoavesFishesRelayGame: React.FC<MiniGameComponentProps> = ({
     } else {
       partyAudio.playOops();
       setWrongFlash(true);
-      window.setTimeout(() => setWrongFlash(false), 300);
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = window.setTimeout(() => {
+        setWrongFlash(false);
+        flashTimerRef.current = null;
+      }, 300);
       if (Date.now() >= harvestUntil) {
         setCombo(0);
       }

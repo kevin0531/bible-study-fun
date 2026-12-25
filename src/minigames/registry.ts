@@ -1,6 +1,7 @@
 import type { MiniGameId } from '../../shared/protocol';
 import { ArkBuildersGame } from './arkBuilders/ArkBuildersGame';
 import { BibleJigsawGame } from './bibleJigsaw/BibleJigsawGame';
+import { BibleMapPinGame } from './bibleMapPin/BibleMapPinGame';
 import { BibleMemoryFlipGame } from './bibleMemoryFlip/BibleMemoryFlipGame';
 import { ClueKartRallyGame } from './clueKartRally/ClueKartRallyGame';
 import { ScrollRushSorterGame } from './scrollRushSorter/ScrollRushSorterGame';
@@ -58,12 +59,25 @@ export const MINI_GAME_REGISTRY: MiniGameDefinition[] = [
     shortTitle: '5×5 拼圖賽',
     subtitle: '隨機抽出聖經人物繪本大圖，點兩塊對調歸位鎖定比速度！',
     icon: '🧩',
-    badge: '新登場・5×5',
+    badge: '人氣拼圖',
     durationSec: 90,
     bibleFocus: '6 幅聖經人物故事大圖＋台灣手語延伸連結',
     accentColor: '#0E9AA7',
     howToPlay: '點選任意兩塊拼圖直接交換位置，拼到正確格子會自動發光鎖定！最先拼出全部 25 塊就能獲得速度加碼獎！',
     Component: BibleJigsawGame,
+  },
+  {
+    id: 'bible-map-pin',
+    title: '聖經地圖指指看',
+    shortTitle: '地圖指指看',
+    subtitle: '在地中海與聖經古地插畫地圖上，依線索點出紅海、伯利恆與加利利海！',
+    icon: '🗺️',
+    badge: '新登場・地理',
+    durationSec: 50,
+    bibleFocus: '12 個經典聖經古地與傳道航線',
+    accentColor: '#2E8B57',
+    howToPlay: '閱讀每一站的聖經故事線索，在地中海古地圖上直接點選對應地標旗標，串起 6 站探索航線！',
+    Component: BibleMapPinGame,
   },
   {
     id: 'clue-kart-rally',
@@ -110,6 +124,4 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
   MINI_GAME_REGISTRY.map((g) => [g.id, g]),
 ) as Record<MiniGameId, MiniGameDefinition>;
 
-export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
-  { id: 'bible-map-pin', title: '聖經地圖指指看', icon: '🗺️', tagline: '在地中海插畫地圖點出紅海、伯利恆與加利利湖' },
-];
+export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [];

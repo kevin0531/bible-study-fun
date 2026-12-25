@@ -683,17 +683,19 @@ export function App() {
               ))}
             </div>
 
-            {/* 預告擴充條 */}
-            <div className="upcoming-strip">
-              <strong>✨ 更多新玩法陸續推出：</strong>
-              <div className="upcoming-chips">
-                {UPCOMING_MINI_GAMES.map((u) => (
-                  <span key={u.id} className="upcoming-pill" title={u.tagline}>
-                    {u.icon} {u.title}
-                  </span>
-                ))}
+            {/* 預告擴充條（有待推新玩法時顯示） */}
+            {UPCOMING_MINI_GAMES.length > 0 && (
+              <div className="upcoming-strip">
+                <strong>✨ 更多新玩法陸續推出：</strong>
+                <div className="upcoming-chips">
+                  {UPCOMING_MINI_GAMES.map((u) => (
+                    <span key={u.id} className="upcoming-pill" title={u.tagline}>
+                      {u.icon} {u.title}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </section>
 
           {/* 精讀本聖經資料來源、問題回報與低調署名 */}

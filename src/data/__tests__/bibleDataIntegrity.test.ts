@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARK_ANIMALS, ARK_BLUEPRINT_STAGE_POOLS } from '../arkQuestions.ts';
 import { BIBLE_BOOKS, BIBLE_BOOKS_BY_ID } from '../bibleBooks.ts';
+import { BIBLE_MAP_LOCATIONS } from '../bibleMapLocations.ts';
 import { CHARACTERS, CHARACTERS_BY_ID } from '../characters.ts';
 import { JIGSAW_PUZZLES } from '../jigsawPuzzles.ts';
 import {
@@ -77,6 +78,16 @@ describe('Study Bible 66-book and character data integrity', () => {
       expect(CHARACTERS_BY_ID[p.characterId]).toBeDefined();
       expect(p.imageUrl.startsWith('./puzzles/')).toBe(true);
     }
+
+    expect(BIBLE_MAP_LOCATIONS).toHaveLength(12);
+    for (const loc of BIBLE_MAP_LOCATIONS) {
+      expect(BIBLE_BOOKS_BY_ID[loc.bookId]).toBeDefined();
+      expect(loc.clues).toHaveLength(2);
+      expect(loc.x).toBeGreaterThan(20);
+      expect(loc.x).toBeLessThan(620);
+      expect(loc.y).toBeGreaterThan(35);
+      expect(loc.y).toBeLessThan(405);
+    }
   });
 
   it('enforces 100% zero bloodshed / zero violence wording across all game text', () => {
@@ -91,6 +102,7 @@ describe('Study Bible 66-book and character data integrity', () => {
       ARK_BLUEPRINT_STAGE_POOLS,
       ARK_ANIMALS,
       JIGSAW_PUZZLES,
+      BIBLE_MAP_LOCATIONS,
     });
 
     for (const term of FORBIDDEN_VIOLENT_TERMS) {

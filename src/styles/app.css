@@ -4039,3 +4039,84 @@
     flex: 1;
   }
 }
+
+/* =========================================================
+   聖經地圖指指看（Bible Map Pin-It）
+   ========================================================= */
+.bible-map-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map-clue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ink-primary);
+  background: linear-gradient(135deg, #fffdf5 0%, #fff4d6 100%);
+  box-shadow: 0 3px 0 var(--ink-primary);
+}
+
+.map-clue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-clue-text {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.bible-map-frame {
+  width: 100%;
+  border: 3px solid var(--ink-primary);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #6bc4ec;
+  box-shadow: 0 5px 0 var(--ink-primary);
+}
+
+.bible-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.map-pin-group {
+  cursor: pointer;
+  transition: opacity 0.2s ease, filter 0.16s ease;
+}
+
+.map-pin-group:hover:not(.is-eliminated) {
+  filter: drop-shadow(0 3px 5px rgba(22, 50, 79, 0.35));
+}
+
+.map-pin-group.is-eliminated {
+  opacity: 0.26;
+  cursor: default;
+  pointer-events: none;
+}
+
+.map-pin-group.is-beacon {
+  filter: drop-shadow(0 0 8px rgba(245, 166, 35, 0.9));
+}
+
+@media (max-width: 520px) {
+  .map-clue-card {
+    padding: 11px 12px;
+  }
+
+  .map-clue-text {
+    font-size: 0.94rem;
+  }
+}

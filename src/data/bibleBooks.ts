@@ -19,7 +19,7 @@ export interface BibleBook {
 }
 
 export const STUDY_BIBLE_INDEX_URL =
-  'https://www.jw.org/cmn-hant/%E5%A4%9A%E5%AA%92%E9%AB%94%E5%9C%96%E6%9B%B8%E9%A4%A8/%E5%BD%B1%E7%89%87/#cmn-hant/home';
+  'https://www.jw.org/cmn-hant/%E5%A4%9A%E5%AA%92%E9%AB%94%E5%9C%96%E6%9B%B8%E9%A4%A8/%E5%BD%B1%E7%89%87/#tss/home';
 
 export function getStudyBibleBookUrl(_bookName?: string): string {
   return STUDY_BIBLE_INDEX_URL;

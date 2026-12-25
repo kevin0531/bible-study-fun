@@ -5,6 +5,7 @@ export type MiniGameId =
   | 'bible-memory-flip'
   | 'ark-builders'
   | 'bible-jigsaw-5x5'
+  | 'bible-map-pin'
   | 'clue-kart-rally'
   | 'scroll-rush-sorter'
   | 'timeline-express';
@@ -14,6 +15,7 @@ export const MINI_GAME_IDS: MiniGameId[] = [
   'bible-memory-flip',
   'ark-builders',
   'bible-jigsaw-5x5',
+  'bible-map-pin',
   'clue-kart-rally',
   'scroll-rush-sorter',
   'timeline-express',

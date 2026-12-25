@@ -3,6 +3,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
 
@@ -73,6 +74,8 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-toy);
   padding: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .party-btn {
@@ -456,7 +459,7 @@
 
 .mg-card-btns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 6px;
 }
@@ -574,6 +577,7 @@
 
 .room-code-btns {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -597,7 +601,7 @@
 
 .qr-copy {
   flex: 1;
-  min-width: 220px;
+  min-width: min(220px, 100%);
 }
 
 .qr-copy h4 {
@@ -622,7 +626,7 @@
 .mode-toggle-row,
 .codex-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -863,7 +867,7 @@
 
 .dice-buttons-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -905,7 +909,7 @@
 
 .quiz-opt-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1116,7 +1120,7 @@
 /* Game 1: Trait Link Match */
 .link-match-grid {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 12px;
 }
 
@@ -1420,7 +1424,7 @@
 
 .rally-options-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1502,7 +1506,7 @@
 
 .sorter-btn-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -1599,7 +1603,7 @@
 
 .timeline-actions {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
   gap: 10px;
 }
 
@@ -1979,6 +1983,7 @@
   border-radius: 14px;
   border: 2px solid var(--ink-primary);
   background: #fffdf7;
+  min-width: 0;
 }
 
 .ranking-row.is-me {
@@ -1990,14 +1995,17 @@
   text-align: center;
   font-size: 1.3rem;
   font-weight: 900;
+  flex-shrink: 0;
 }
 
 .rank-meta {
   flex: 1;
+  min-width: 0;
 }
 
 .rank-meta strong {
   display: block;
+  overflow-wrap: anywhere;
 }
 
 .rank-meta span {
@@ -2009,6 +2017,7 @@
   display: flex;
   gap: 10px;
   font-weight: 900;
+  flex-shrink: 0;
 }
 
 .study-cta-bar {
@@ -2048,7 +2057,7 @@
 /* Responsive Mobile Polishing */
 @media (max-width: 720px) {
   .board-featured-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-character-strip {
@@ -2065,17 +2074,17 @@
   }
 
   .roster-picker-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .roster-ability-boxes,
   .dice-buttons-grid,
   .quiz-opt-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .guess-who-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .link-match-grid {
@@ -2270,7 +2279,7 @@
 /* Game 2: Bible Memory Flip (聖經記憶翻翻樂) */
 .memory-flip-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2539,7 +2548,7 @@
 
 .bug-category-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2585,6 +2594,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .bug-env-toggle input {
@@ -2611,7 +2621,7 @@
 
 @media (max-width: 540px) {
   .bug-category-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bug-actions-row {
@@ -3034,7 +3044,7 @@
 
 @media (max-width: 860px) {
   .main-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3111,6 +3121,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
   background: linear-gradient(180deg, #fffdf6 0%, #fff7e2 100%);
 }
 
@@ -3193,10 +3205,11 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
 .daily-lb-list.is-compact-list {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .daily-lb-row {
@@ -3207,6 +3220,10 @@
   border-radius: 16px;
   border: 2.5px solid var(--ink-primary);
   background: #ffffff;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   transition: transform 0.14s ease;
 }
 
@@ -3273,13 +3290,17 @@
 .daily-lb-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  min-width: 0;
   font-size: 0.76rem;
   color: var(--ink-secondary);
 }
 
 .daily-lb-source-pill {
   font-weight: 700;
+  min-width: 0;
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3315,7 +3336,94 @@
 
 @media (max-width: 760px) {
   .daily-lb-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .global-topbar {
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+    gap: 6px;
+  }
+
+  .brand-block {
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+
+  .brand-block h1 {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 0.7rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .topbar-actions .party-btn.btn-sm {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 0.76rem;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .topbar-actions .icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .app-main {
+    padding: 12px 10px 28px;
+  }
+
+  .party-card {
+    padding: 14px;
+  }
+
+  .daily-lb-row {
+    gap: 7px;
+    padding: 9px 10px;
+  }
+
+  .daily-lb-rank {
+    min-width: 24px;
+    font-size: 0.94rem;
+  }
+
+  .daily-lb-name-line {
+    gap: 4px;
+  }
+
+  .daily-lb-name-line strong {
+    max-width: 110px;
+    font-size: 0.92rem;
+  }
+
+  .daily-lb-score {
+    padding: 4px 8px;
+  }
+
+  .daily-lb-score strong {
+    font-size: 0.95rem;
   }
 }
 
@@ -3601,7 +3709,7 @@
 
 @media (max-width: 560px) {
   .ark-blueprint-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ark-animal-emoji {
@@ -3763,8 +3871,8 @@
 
 .jigsaw-grid-5x5 {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   width: 100%;

@@ -111,7 +111,7 @@ export const CharacterRosterModal: React.FC<CharacterRosterModalProps> = ({
               rel="noreferrer"
               className="jw-inline-link"
             >
-              <BookOpen size={14} /> 查精讀本《{primaryBook?.name}》 <ExternalLink size={12} />
+              <BookOpen size={14} /> 前往 JW.ORG 影片庫 <ExternalLink size={12} />
             </a>
           </div>
         </div>

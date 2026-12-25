@@ -165,11 +165,11 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
           </div>
         )}
 
-        {/* 精讀本延伸閱讀鼓勵條 */}
+        {/* JW.ORG 影片延伸閱讀鼓勵條 */}
         <div className="study-cta-bar">
           <div>
-            <strong>📖 遊戲後一起翻翻聖經吧！</strong>
-            <span>在 JW.ORG《精讀本聖經》中探索剛才遇見的聖經人物故事、地圖與短片。</span>
+            <strong>🎬 遊戲後一起看聖經影片吧！</strong>
+            <span>前往 JW.ORG 多媒體圖書館，欣賞剛才遇見的聖經人物故事與相關影片。</span>
           </div>
           <a
             href={STUDY_BIBLE_INDEX_URL}
@@ -177,7 +177,7 @@ export const MatchSummaryModal: React.FC<MatchSummaryModalProps> = ({
             rel="noreferrer"
             className="party-btn btn-teal btn-sm"
           >
-            <BookOpen size={16} /> 打開精讀本 <ExternalLink size={14} />
+            <BookOpen size={16} /> 打開 JW.ORG 影片 <ExternalLink size={14} />
           </a>
         </div>
 

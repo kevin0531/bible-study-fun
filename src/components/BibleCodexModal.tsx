@@ -86,7 +86,7 @@ export const BibleCodexModal: React.FC<BibleCodexModalProps> = ({
                       rel="noreferrer"
                       className="jw-inline-link"
                     >
-                      <BookOpen size={14} /> 前往 JW.ORG 精讀本《{firstBook?.name}》{' '}
+                      <BookOpen size={14} /> 前往 JW.ORG 影片庫{' '}
                       <ExternalLink size={12} />
                     </a>
                   </div>
@@ -124,7 +124,7 @@ export const BibleCodexModal: React.FC<BibleCodexModalProps> = ({
                 rel="noreferrer"
                 className="jw-inline-link"
               >
-                開啟總覽頁 <ExternalLink size={12} />
+                前往 JW.ORG 影片庫 <ExternalLink size={12} />
               </a>
             </div>
 

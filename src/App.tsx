@@ -701,7 +701,7 @@ export function App() {
             <span>
               人物特色與 66 卷資料參考{' '}
               <a href={STUDY_BIBLE_INDEX_URL} target="_blank" rel="noreferrer">
-                JW.ORG《精讀本聖經》聖經卷目 <ExternalLink size={12} />
+                JW.ORG 多媒體圖書館・影片 <ExternalLink size={12} />
               </a>
               ・適合考查班、親友與家庭同樂
             </span>

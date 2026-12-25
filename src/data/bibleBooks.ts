@@ -19,11 +19,10 @@ export interface BibleBook {
 }
 
 export const STUDY_BIBLE_INDEX_URL =
-  'https://www.jw.org/cmn-hant/%E5%A4%9A%E5%AA%92%E9%AB%94%E5%9C%96%E6%9B%B8%E9%A4%A8/%E8%81%96%E7%B6%93/%E7%B2%BE%E8%AE%80%E6%9C%AC%E8%81%96%E7%B6%93/%E8%81%96%E7%B6%93%E5%8D%B7%E7%9B%AE/';
+  'https://www.jw.org/cmn-hant/%E5%A4%9A%E5%AA%92%E9%AB%94%E5%9C%96%E6%9B%B8%E9%A4%A8/%E5%BD%B1%E7%89%87/#cmn-hant/home';
 
-export function getStudyBibleBookUrl(bookName?: string): string {
-  if (!bookName) return STUDY_BIBLE_INDEX_URL;
-  return `${STUDY_BIBLE_INDEX_URL}${encodeURIComponent(bookName)}/`;
+export function getStudyBibleBookUrl(_bookName?: string): string {
+  return STUDY_BIBLE_INDEX_URL;
 }
 
 export const BIBLE_BOOKS: BibleBook[] = [

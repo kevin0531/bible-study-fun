@@ -124,4 +124,11 @@ export const MINI_GAMES_BY_ID: Record<MiniGameId, MiniGameDefinition> = Object.f
   MINI_GAME_REGISTRY.map((g) => [g.id, g]),
 ) as Record<MiniGameId, MiniGameDefinition>;
 
-export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [];
+export const UPCOMING_MINI_GAMES: UpcomingMiniGameIdea[] = [
+  { id: 'galilee-fishing', title: '加利利湖釣魚趣', icon: '🎣', tagline: '看準時機拉起湖面漂過的聖經代表寶物收進滿載漁網' },
+  { id: 'harp-psalm-rhythm', title: '豎琴詩篇節奏秀', icon: '🎵', tagline: '跟著大衛的金色豎琴記住旋律順序彈回，解鎖溫暖詩篇金句' },
+  { id: 'bible-treasure-hunt', title: '聖經寶物尋寶趣', icon: '🏺', tagline: '從滿桌古代文物中快手找出指定聖經人物的 3 件隨身寶物' },
+  { id: 'loaves-fishes-relay', title: '五餅二魚分享接力', icon: '🧺', tagline: '手速接力分送餅和魚給群眾，全員一起裝滿 12 個籃子' },
+  { id: 'dove-verse-builder', title: '飛鴿傳書拼金句', icon: '🕊️', tagline: '將打散的詩篇與箴言鼓勵金句字卡快速拼成完整句子' },
+  { id: 'bible-family-links', title: '聖經親友關係網', icon: '🌳', tagline: '配對聖經裡的溫暖家人與摯友（拿俄米與路得、大衛與約拿單等）' },
+];
